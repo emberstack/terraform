@@ -27,7 +27,10 @@ attribute unset rather than sending a default that would fight the device. Sever
 
 **3. `dynamic_sort_subtable`.** The provider returns sub-tables in device order rather than configured
 order; setting this makes the comparison order-insensitive. `fortios-res-fortigate-system-dnsdatabase`
-hardcodes it for its record sub-table. `fortios-res-fortigate-system-interface` and
+hardcodes it for its record sub-table, and `fortios-res-fortigate-switchcontroller-managedswitch` for
+its port table, which FortiOS reorders as entries change; there the device's table is sorted by name
+in natural order (`port2` before `port10`), so the configured list must follow that order.
+`fortios-res-fortigate-system-interface` and
 `fortios-ptn-fortigate-system-interface` expose it as an input, unset by default, for `secondaryip`
 tables whose entries the device does not hold in `id` order.
 
@@ -39,25 +42,34 @@ an attribute in the list is a bug rather than a decision.
 
 ## Out-of-band modules
 
-Four modules go around the `fortios` provider because it cannot express what they need — one through
-a second provider, three by shelling out to `pwsh` from a `local-exec` provisioner. All four have
-runtime requirements that are **not** Terraform inputs, and of the three that shell out, only
-`fortios-ptn-fortigate-system-ntp-interface` lets the caller turn certificate verification back on.
+These modules go around the `fortios` provider because it cannot express what they need — the
+switch-controller ports pattern through a second provider, the rest by shelling out to `pwsh` from a
+`local-exec` provisioner. All of them have runtime requirements that are **not** Terraform inputs, and
+of those that shell out, only `fortios-ptn-fortigate-system-ntp-interface` lets the caller turn
+certificate verification back on.
 
 ### `fortios-ptn-fortigate-switchcontroller-managedswitch-ports`
 
-Per-port switch configuration, which the `fortios` provider does not cover. Drives the FortiOS CMDB
-REST API through `magodo/restful`.
+Per-port switch configuration and trunk groups, which the `fortios` provider only covers as the whole
+managed switch's ports sub-table. Drives the FortiOS CMDB REST API through `magodo/restful`.
 
-The parent fans a `ports` map out to one child module instance per port; the child owns the single
-`restful_resource` so the REST wiring lives in one place. Ports are keyed by name, so there is no
-positional churn when one is added or removed.
+The parent fans the `ports` and `trunk_groups` maps out to one child module instance per entry —
+`modules/port/` and `modules/trunkgroup/` — and each child owns a single `restful_resource` so the REST
+wiring lives in one place. Ports are keyed by port name and trunk groups by a stable reference key
+(the FortiOS name is the group's `name` field), so there is no positional churn when one is added or
+removed. The `trunk_groups` output returns each group's `name`, REST path `id` and `members` under the
+same key.
+
+**Ports are adopted, trunk groups are created.** A physical port always exists, so it is `PUT` in place
+and reverted to `_default` on destroy. A trunk group — what FortiOS calls a LAG, an entry of
+`type trunk` in the same table — is `POST`ed and `DELETE`d. Changing a group's name or the switch
+replaces it, and an existing entry of the same name is refused rather than adopted; import it instead.
+
+**Member ports belong to their group.** The parent rejects a member that is also a key in `ports`, a
+port in two groups, and a group named like a port.
 
 **The caller configures the `restful` provider** — base URL and bearer token — the same way it
 configures `fortios`. The module declares the requirement and nothing else.
-
-This is also the one layout exception in the repository: the child sits at `port/` rather than
-`modules/port/`.
 
 ### `fortios-ptn-fortigate-system-ntp-interface`
 
@@ -208,9 +220,9 @@ address respectively. All three are kept in sync.
 
 | Module | What it manages |
 |---|---|
-| [`fortios-res-fortigate-switchcontroller-managedswitch`](../../src/modules/fortios-res-fortigate-switchcontroller-managedswitch/) | Managed FortiSwitch |
+| [`fortios-res-fortigate-switchcontroller-managedswitch`](../../src/modules/fortios-res-fortigate-switchcontroller-managedswitch/) | Managed FortiSwitch, optionally with its whole port table — physical ports, trunk groups and FortiLink entries, generated from an import |
 | [`fortios-res-fortigate-switchcontroller-fortilinksettings`](../../src/modules/fortios-res-fortigate-switchcontroller-fortilinksettings/) | FortiLink settings |
-| [`fortios-ptn-fortigate-switchcontroller-managedswitch-ports`](../../src/modules/fortios-ptn-fortigate-switchcontroller-managedswitch-ports/) | [Per-port configuration via REST](#fortios-ptn-fortigate-switchcontroller-managedswitch-ports) |
+| [`fortios-ptn-fortigate-switchcontroller-managedswitch-ports`](../../src/modules/fortios-ptn-fortigate-switchcontroller-managedswitch-ports/) | [Per-port configuration and trunk groups (LAGs) via REST](#fortios-ptn-fortigate-switchcontroller-managedswitch-ports) |
 
 ### System
 

@@ -1,10 +1,11 @@
 # =============================================================================
 # switch-controller/managed-switch — a FortiSwitch managed by this FortiGate.
 # =============================================================================
-# Shallow scope: chassis identity + uplink + PoE detection. Per-port config,
-# STP, IGMP/DHCP snooping, 802.1x are deliberately NOT exposed here — they
-# either auto-tune via FortiLink, are handled by FortiGate-side NAC policies,
-# or warrant a separate purpose-built leaf if locked down per-switch.
+# Shallow scope: chassis identity + uplink + PoE detection, plus the whole port
+# table when `ports` is set (see main.tf). STP, IGMP/DHCP snooping and 802.1x
+# are deliberately NOT exposed here — they either auto-tune via FortiLink, are
+# handled by FortiGate-side NAC policies, or warrant a separate purpose-built
+# leaf if locked down per-switch.
 # =============================================================================
 
 variable "switch_id" {
@@ -63,4 +64,79 @@ variable "poe_detection_type" {
   description = "PoE detection algorithm. 1 = legacy/passive, 2 = IEEE-standard 4-point (most modern devices). Match chassis-default."
   type        = number
   default     = 2
+}
+
+variable "ports" {
+  description = <<-EOT
+    The switch's whole port table, managed through the provider's `ports`
+    sub-block, as a map keyed by a stable reference key. `port_name` is the
+    entry's FortiOS name. Empty (the default) leaves the table unmanaged. When
+    set, include every entry the switch has — physical ports, FortiLink
+    inter-switch and uplink ports, trunk groups. The module emits entries
+    sorted by `port_name` in natural order (`port2` before `port10`), matching
+    how it sorts the device's table, so map order doesn't matter.
+    Optional-only fields the provider can't infer (the status values such as
+    `flags`, `speed_mask`, `poe_capable`, `stacking_port` and the `isl_*`
+    names) must carry the device's values or the plan nulls them; generate
+    the map from an import rather than writing it by hand. `allowed_vlans`,
+    `untagged_vlans` and a trunk group's `members` are lists of names. Don't
+    combine with the ports pattern module on the same switch.
+  EOT
+  type = map(object({
+    port_name              = string
+    type                   = optional(string)
+    status                 = optional(string)
+    description            = optional(string)
+    vlan                   = optional(string)
+    allowed_vlans          = optional(list(string), [])
+    allowed_vlans_all      = optional(string)
+    untagged_vlans         = optional(list(string), [])
+    poe_status             = optional(string)
+    port_security_policy   = optional(string)
+    members                = optional(list(string), [])
+    mode                   = optional(string)
+    mclag                  = optional(string)
+    lacp_speed             = optional(string)
+    min_bundle             = optional(number)
+    max_bundle             = optional(number)
+    export_to_pool         = optional(string)
+    export_to_pool_flag    = optional(number)
+    fallback_port          = optional(string)
+    fec_capable            = optional(number)
+    fgt_peer_device_name   = optional(string)
+    fgt_peer_port_name     = optional(string)
+    fiber_port             = optional(number)
+    flags                  = optional(number)
+    flap_timeout           = optional(number)
+    fortilink_port         = optional(number)
+    igmp_snooping          = optional(string)
+    isl_local_trunk_name   = optional(string)
+    isl_peer_device_name   = optional(string)
+    isl_peer_port_name     = optional(string)
+    learning_limit         = optional(number)
+    matched_dpp_intf_tags  = optional(string)
+    matched_dpp_policy     = optional(string)
+    pause_meter            = optional(number)
+    pd_capable             = optional(number)
+    poe_capable            = optional(number)
+    poe_mode_bt_cabable    = optional(number)
+    port_number            = optional(number)
+    port_owner             = optional(string)
+    port_policy            = optional(string)
+    port_prefix_type       = optional(number)
+    qnq                    = optional(string)
+    sflow_counter_interval = optional(number)
+    sflow_sample_rate      = optional(number)
+    sflow_sampler          = optional(string)
+    speed_mask             = optional(number)
+    stacking_port          = optional(number)
+    virtual_port           = optional(number)
+  }))
+  default  = {}
+  nullable = false
+
+  validation {
+    condition     = length(distinct([for p in values(var.ports) : p.port_name])) == length(var.ports)
+    error_message = "Each ports entry needs a distinct port_name."
+  }
 }
