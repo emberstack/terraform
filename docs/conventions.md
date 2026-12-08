@@ -14,7 +14,7 @@ azure-res-network-privatednszone
 
 | Segment | Values |
 |---|---|
-| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes` |
+| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `synology` (DSM) |
 | kind | `res`, `ptn`, `utl` |
 
 ### Kinds
@@ -32,6 +32,11 @@ azure-res-network-privatednszone
 FortiGate modules carry an extra segment: `fortios-<kind>-fortigate-<service>-<resource>`. Every
 device-facing FortiGate module uses it. The one exception is `fortios-utl-network-cidr`, which is
 pure arithmetic and touches no device.
+
+### The Synology platform segment
+
+Synology modules carry a `dsm` segment: `synology-<kind>-dsm-<resource>`, where the resource part
+follows the provider's type name (`synology_terminal` → `synology-res-dsm-terminal`).
 
 ### `ptn` does not imply delegation
 

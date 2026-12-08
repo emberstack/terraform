@@ -27,14 +27,15 @@ Directory names follow AVM-style `<provider>-<kind>-<service>-<resource>`:
 
 | Segment | Values |
 |---|---|
-| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github` |
+| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `synology` (DSM) |
 | kind | `res`, `ptn`, `utl` |
 
 - **`res`** — resource module. Wraps a single logical resource plus tightly-coupled children.
 - **`ptn`** — pattern module. Composes or fans out, usually `for_each` over a map input.
 - **`utl`** — utility module. Pure computation: no resources, no providers.
 
-FortiGate modules carry an extra platform segment: `fortios-<kind>-fortigate-<service>-<resource>`.
+FortiGate modules carry an extra platform segment: `fortios-<kind>-fortigate-<service>-<resource>`,
+and Synology modules one of their own: `synology-<kind>-dsm-<resource>`.
 
 ## Modules
 
@@ -50,6 +51,7 @@ modules carry nested submodules, documented alongside their parent.
 | GitHub | `integrations/github` | [Guide](docs/modules/github.md) |
 | Helm | `hashicorp/helm` | [Guide](docs/modules/helm.md) |
 | Kubernetes | `hashicorp/kubernetes` | [Guide](docs/modules/kubernetes.md) |
+| Synology | `emberstack/synology` | [Guide](docs/modules/synology.md) |
 
 ## Requirements
 

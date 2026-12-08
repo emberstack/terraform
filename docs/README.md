@@ -24,6 +24,7 @@ works around — and lists every module in it.
 | [GitHub](modules/github.md) | `integrations/github` |
 | [Helm](modules/helm.md) | `hashicorp/helm` |
 | [Kubernetes](modules/kubernetes.md) | `hashicorp/kubernetes` |
+| [Synology](modules/synology.md) | `emberstack/synology` |
 
 Nested submodules are documented alongside their parents.
 

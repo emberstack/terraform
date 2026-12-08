@@ -317,7 +317,8 @@ Re-run with `terraform init -upgrade`. This is a local artefact, never a reposit
 ## Adding a module
 
 1. **Name it** to match the [naming convention](conventions.md#naming) exactly, and place it as a
-   sibling in `src/modules/`. FortiGate modules need the `fortigate` platform segment.
+   sibling in `src/modules/`. FortiGate modules need the `fortigate` platform segment, Synology
+   modules the `dsm` one.
 2. **Create all four files** — `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf` — even if one is
    short. Never fold them together.
 3. **Pin versions** in `versions.tf`: `required_version` matching the rest of the tree, and a constraint

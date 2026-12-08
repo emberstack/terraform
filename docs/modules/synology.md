@@ -1,0 +1,60 @@
+# Synology
+
+Modules on the `emberstack/synology` provider, which manages Synology DSM through its Web API.
+
+Module names carry a platform segment, `synology-<kind>-dsm-<resource>`, and the resource part
+follows the provider's type name: `synology_terminal` is wrapped by `synology-res-dsm-terminal`.
+
+## Modules
+
+| Module | What it manages | Submodules |
+|---|---|---|
+| [`synology-res-dsm-fileservice-afp`](../../src/modules/synology-res-dsm-fileservice-afp/) | AFP, DSM's Apple Filing Protocol service | — |
+| [`synology-res-dsm-fileservice-ftp`](../../src/modules/synology-res-dsm-fileservice-ftp/) | FTP and FTPS: DSM's FTP service, its ports, passive range, limits and encryption | — |
+| [`synology-res-dsm-fileservice-nfs`](../../src/modules/synology-res-dsm-fileservice-nfs/) | NFS: DSM's NFS service and the highest protocol version it serves | — |
+| [`synology-res-dsm-fileservice-rsync`](../../src/modules/synology-res-dsm-fileservice-rsync/) | rsync: DSM's rsync service and whether rsync accounts are used | — |
+| [`synology-res-dsm-fileservice-sftp`](../../src/modules/synology-res-dsm-fileservice-sftp/) | SFTP, DSM's file transfer service over SSH | — |
+| [`synology-res-dsm-fileservice-smb`](../../src/modules/synology-res-dsm-fileservice-smb/) | SMB: DSM's Windows file sharing service and its protocol, signing, encryption and compatibility settings | — |
+| [`synology-res-dsm-fileservice-tftp`](../../src/modules/synology-res-dsm-fileservice-tftp/) | TFTP: DSM's TFTP service, its client range, permission and timeout | — |
+| [`synology-res-dsm-fileservice-ws-discovery`](../../src/modules/synology-res-dsm-fileservice-ws-discovery/) | WS-Discovery, which lets Windows clients find DSM on the local network | — |
+| [`synology-res-dsm-package`](../../src/modules/synology-res-dsm-package/) | A Package Center package installed from Synology's catalogue, and whether it runs | — |
+| [`synology-res-dsm-package-settings`](../../src/modules/synology-res-dsm-package-settings/) | Package Center's settings: the automatic-update policy and desktop notifications | — |
+| [`synology-res-dsm-power-recovery`](../../src/modules/synology-res-dsm-power-recovery/) | Whether DSM starts again by itself when power returns after a power failure | — |
+| [`synology-res-dsm-security-account-protection`](../../src/modules/synology-res-dsm-security-account-protection/) | Account Protection: locking an account out of a client after too many failed sign-ins | — |
+| [`synology-res-dsm-security-autoblock`](../../src/modules/synology-res-dsm-security-autoblock/) | Auto Block: blocking an address after too many failed sign-ins | — |
+| [`synology-res-dsm-storage-scrubbing-schedule`](../../src/modules/synology-res-dsm-storage-scrubbing-schedule/) | The data scrubbing schedule: how often, which storage spaces in which order, and in which hours | — |
+| [`synology-res-dsm-terminal`](../../src/modules/synology-res-dsm-terminal/) | DSM's SSH and Telnet services: whether they run, the SSH port and the SSH algorithms | — |
+| [`synology-res-dsm-time`](../../src/modules/synology-res-dsm-time/) | The time zone and the NTP server DSM sets its clock from | — |
+| [`synology-res-dsm-time-server`](../../src/modules/synology-res-dsm-time-server/) | DSM's NTP service, which serves time to other devices | — |
+| [`synology-res-dsm-webdsm-external-access`](../../src/modules/synology-res-dsm-webdsm-external-access/) | The host name and ports DSM puts in the links it generates (Control Panel > External Access > Advanced) | — |
+
+## The provider is capped below 1.0
+
+Like the rest of the tree, every module here caps the provider below its next major
+(`>= 0.3, < 1.0`). The floor, 0.3, is the first release with every setting these modules pass.
+
+The provider is still below 1.0, and while it is, a breaking change bumps its minor, so a minor
+inside that range can break a configuration; its release notes list such changes under Breaking
+Changes. Read them before a lock file moves to a new minor, and pin a minor in the calling
+configuration when it must not move.
+
+## Null means unmanaged
+
+Settings resources manage a group of settings DSM keeps once, such as the SSH service. The provider
+leaves a setting it is not given alone: state shows what DSM has, and the plan never changes it. The
+modules keep that contract by defaulting every such input to `null`, so a caller manages only what it
+sets. Don't give one a default to "complete" the interface: the default would overwrite whatever DSM
+has on the first apply.
+
+A settings resource always exists on DSM, so it is never created or deleted. Bring one under
+management by importing it with the fixed ID its provider page names (`terminal` for the SSH
+service), and plan to no changes before applying anything. Destroying it leaves DSM's settings as
+they are.
+
+## Credentials stay in the environment
+
+The provider reads the DSM password only from `SYNOLOGY_PASSWORD` or the file named in
+`SYNOLOGY_PASSWORD_FILE`, never from configuration, and every other provider setting has an
+environment variable too. A caller can therefore configure the provider without a `provider` block.
+Pin DSM's self-signed certificate with `SYNOLOGY_TLS_SPKI_SHA256` rather than turning verification
+off.
