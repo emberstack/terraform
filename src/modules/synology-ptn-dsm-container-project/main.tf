@@ -1,0 +1,31 @@
+# =============================================================================
+# Container Manager project from a compose file the module writes
+# =============================================================================
+# The compose file is a synology_filestation_file and the project points at it
+# with compose_file, rather than passing content to the project: the project
+# would then always write compose.yaml, and this keeps the file name the caller
+# chooses. A project on compose_file only rebuilds on the next apply after the
+# file changes, so the file's MD5 goes into rebuild_triggers to rebuild in the
+# same apply.
+# =============================================================================
+
+resource "synology_filestation_folder" "this" {
+  path                = var.path
+  deletion_protection = var.deletion_protection
+}
+
+resource "synology_filestation_file" "compose" {
+  path    = "${synology_filestation_folder.this.path}/${var.compose_file_name}"
+  content = var.compose_content
+}
+
+resource "synology_container_project" "this" {
+  name         = var.name
+  path         = synology_filestation_folder.this.path
+  compose_file = synology_filestation_file.compose.path
+  running      = var.running
+
+  rebuild_triggers = merge(var.rebuild_triggers, {
+    compose_md5 = synology_filestation_file.compose.md5
+  })
+}

@@ -4,11 +4,14 @@ Modules on the `emberstack/synology` provider, which manages Synology DSM throug
 
 Module names carry a platform segment, `synology-<kind>-dsm-<resource>`, and the resource part
 follows the provider's type name: `synology_terminal` is wrapped by `synology-res-dsm-terminal`.
+A type that already starts with `dsm_` drops the repeat: `synology_dsm_update` is wrapped by
+`synology-res-dsm-update`.
 
 ## Modules
 
 | Module | What it manages | Submodules |
 |---|---|---|
+| [`synology-ptn-dsm-container-project`](../../src/modules/synology-ptn-dsm-container-project/) | A Container Manager project with its folder and a compose file the module writes, rebuilt in the same apply when the file changes | — |
 | [`synology-res-dsm-fileservice-afp`](../../src/modules/synology-res-dsm-fileservice-afp/) | AFP, DSM's Apple Filing Protocol service | — |
 | [`synology-res-dsm-fileservice-ftp`](../../src/modules/synology-res-dsm-fileservice-ftp/) | FTP and FTPS: DSM's FTP service, its ports, passive range, limits and encryption | — |
 | [`synology-res-dsm-fileservice-nfs`](../../src/modules/synology-res-dsm-fileservice-nfs/) | NFS: DSM's NFS service and the highest protocol version it serves | — |
@@ -19,6 +22,7 @@ follows the provider's type name: `synology_terminal` is wrapped by `synology-re
 | [`synology-res-dsm-fileservice-ws-discovery`](../../src/modules/synology-res-dsm-fileservice-ws-discovery/) | WS-Discovery, which lets Windows clients find DSM on the local network | — |
 | [`synology-res-dsm-package`](../../src/modules/synology-res-dsm-package/) | A Package Center package installed from Synology's catalogue, and whether it runs | — |
 | [`synology-res-dsm-package-settings`](../../src/modules/synology-res-dsm-package-settings/) | Package Center's settings: the automatic-update policy and desktop notifications | — |
+| [`synology-res-dsm-power-hardware`](../../src/modules/synology-res-dsm-power-hardware/) | The fan speed mode and the LED brightness | — |
 | [`synology-res-dsm-power-recovery`](../../src/modules/synology-res-dsm-power-recovery/) | Whether DSM starts again by itself when power returns after a power failure | — |
 | [`synology-res-dsm-security-account-protection`](../../src/modules/synology-res-dsm-security-account-protection/) | Account Protection: locking an account out of a client after too many failed sign-ins | — |
 | [`synology-res-dsm-security-autoblock`](../../src/modules/synology-res-dsm-security-autoblock/) | Auto Block: blocking an address after too many failed sign-ins | — |
@@ -26,12 +30,14 @@ follows the provider's type name: `synology_terminal` is wrapped by `synology-re
 | [`synology-res-dsm-terminal`](../../src/modules/synology-res-dsm-terminal/) | DSM's SSH and Telnet services: whether they run, the SSH port and the SSH algorithms | — |
 | [`synology-res-dsm-time`](../../src/modules/synology-res-dsm-time/) | The time zone and the NTP server DSM sets its clock from | — |
 | [`synology-res-dsm-time-server`](../../src/modules/synology-res-dsm-time-server/) | DSM's NTP service, which serves time to other devices | — |
+| [`synology-res-dsm-update`](../../src/modules/synology-res-dsm-update/) | DSM's update policy and the schedule DSM installs updates on; it never installs anything itself | — |
 | [`synology-res-dsm-webdsm-external-access`](../../src/modules/synology-res-dsm-webdsm-external-access/) | The host name and ports DSM puts in the links it generates (Control Panel > External Access > Advanced) | — |
 
 ## The provider is capped below 1.0
 
 Like the rest of the tree, every module here caps the provider below its next major
-(`>= 0.3, < 1.0`). The floor, 0.3, is the first release with every setting these modules pass.
+(`>= 0.3, < 1.0`, or `>= 0.4` for the modules on resources added in 0.4). Each module's floor is the
+first release with every setting it passes.
 
 The provider is still below 1.0, and while it is, a breaking change bumps its minor, so a minor
 inside that range can break a configuration; its release notes list such changes under Breaking

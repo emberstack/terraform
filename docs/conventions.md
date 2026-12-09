@@ -36,7 +36,8 @@ pure arithmetic and touches no device.
 ### The Synology platform segment
 
 Synology modules carry a `dsm` segment: `synology-<kind>-dsm-<resource>`, where the resource part
-follows the provider's type name (`synology_terminal` → `synology-res-dsm-terminal`).
+follows the provider's type name (`synology_terminal` → `synology-res-dsm-terminal`). A type that
+already starts with `dsm_` drops the repeat (`synology_dsm_update` → `synology-res-dsm-update`).
 
 ### `ptn` does not imply delegation
 
