@@ -47,6 +47,7 @@ resource "fortios_wirelesscontroller_wtpprofile" "this" {
       vap_all              = radio_1.value.vap_all
       wids_profile         = radio_1.value.wids_profile
       protection_mode      = radio_1.value.protection_mode
+      airtime_fairness     = radio_1.value.mode == "ap" ? radio_1.value.airtime_fairness : null
 
       dynamic "channel" {
         for_each = radio_1.value.channel
@@ -80,6 +81,7 @@ resource "fortios_wirelesscontroller_wtpprofile" "this" {
       vap_all              = radio_2.value.vap_all
       wids_profile         = radio_2.value.wids_profile
       protection_mode      = radio_2.value.protection_mode
+      airtime_fairness     = radio_2.value.mode == "ap" ? radio_2.value.airtime_fairness : null
 
       dynamic "channel" {
         for_each = radio_2.value.channel
@@ -113,6 +115,7 @@ resource "fortios_wirelesscontroller_wtpprofile" "this" {
       vap_all              = radio_3.value.vap_all
       wids_profile         = radio_3.value.wids_profile
       protection_mode      = radio_3.value.protection_mode
+      airtime_fairness     = radio_3.value.mode == "ap" ? radio_3.value.airtime_fairness : null
 
       dynamic "channel" {
         for_each = radio_3.value.channel
@@ -146,6 +149,7 @@ resource "fortios_wirelesscontroller_wtpprofile" "this" {
       vap_all              = radio_4.value.vap_all
       wids_profile         = radio_4.value.wids_profile
       protection_mode      = radio_4.value.protection_mode
+      airtime_fairness     = radio_4.value.mode == "ap" ? radio_4.value.airtime_fairness : null
 
       dynamic "channel" {
         for_each = radio_4.value.channel

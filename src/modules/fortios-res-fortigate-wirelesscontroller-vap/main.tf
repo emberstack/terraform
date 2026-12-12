@@ -26,6 +26,8 @@ resource "fortios_wirelesscontroller_vap" "this" {
   mbo                       = var.mbo
   pmf                       = var.pmf
   neighbor_report_dual_band = var.neighbor_report_dual_band
+  mlo                       = var.mlo
+  multicast_enhance         = var.multicast_enhance
   sae_h2e_only              = var.sae_h2e_only
   intra_vap_privacy         = var.intra_vap_privacy
   schedule                  = var.schedule

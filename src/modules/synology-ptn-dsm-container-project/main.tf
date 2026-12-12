@@ -7,6 +7,11 @@
 # chooses. A project on compose_file only rebuilds on the next apply after the
 # file changes, so the file's MD5 goes into rebuild_triggers to rebuild in the
 # same apply.
+#
+# Deletion protection defaults to off: the provider offers it for the folder
+# only, not the project or the compose file. force_destroy stays off, so a
+# destroy keeps a folder that still holds files the module did not write, such
+# as bind-mounted data.
 # =============================================================================
 
 resource "synology_filestation_folder" "this" {

@@ -82,6 +82,28 @@ variable "mbo" {
   default     = "enable"
 }
 
+variable "mlo" {
+  description = "Wi-Fi 7 Multi-Link Operation: `enable` lets capable clients use several radios of an AP at once. Needs WPA3 and 802.11be on the radios it spans. `null` leaves the FortiOS setting as it is."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.mlo == null ? true : contains(["enable", "disable"], var.mlo)
+    error_message = "mlo must be enable, disable or null."
+  }
+}
+
+variable "multicast_enhance" {
+  description = "Multicast-to-unicast conversion: `enable` sends multicast (AirPlay, Chromecast, IPTV) to each client at its own rate instead of the lowest basic rate. `null` leaves the FortiOS setting as it is."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.multicast_enhance == null ? true : contains(["enable", "disable"], var.multicast_enhance)
+    error_message = "multicast_enhance must be enable, disable or null."
+  }
+}
+
 variable "pmf" {
   description = "802.11w Protected Management Frames mode. One of `disable`, `enable` or `optional`. WPA3/SAE requires PMF, so `optional` is the workable setting for a WPA2/WPA3 transition SSID; `enable` locks out clients that cannot do PMF."
   type        = string

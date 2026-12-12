@@ -134,6 +134,9 @@ variable "radio_1" {
                             by the API when `platform.ddscan` is `enable`.
     - protection_mode:      802.11 protection for legacy-client coexistence, e.g.
                             `rtscts`, `ctsonly`, `disable`.
+    - airtime_fairness:     `enable` shares airtime evenly between clients, so slow
+                            clients cannot hold the channel. Sent only when `mode` is
+                            `ap`; `null` leaves the FortiOS setting as it is.
   EOT
   type = object({
     mode                 = optional(string, "ap")
@@ -151,6 +154,7 @@ variable "radio_1" {
     vaps                 = optional(list(string), [])
     wids_profile         = optional(string)
     protection_mode      = optional(string)
+    airtime_fairness     = optional(string)
   })
   default = null
 }
@@ -177,6 +181,7 @@ variable "radio_2" {
     vaps                 = optional(list(string), [])
     wids_profile         = optional(string)
     protection_mode      = optional(string)
+    airtime_fairness     = optional(string)
   })
   default = null
 }
@@ -204,6 +209,7 @@ variable "radio_3" {
     vaps                 = optional(list(string), [])
     wids_profile         = optional(string)
     protection_mode      = optional(string)
+    airtime_fairness     = optional(string)
   })
   default = null
 }
@@ -231,6 +237,7 @@ variable "radio_4" {
     vaps                 = optional(list(string), [])
     wids_profile         = optional(string)
     protection_mode      = optional(string)
+    airtime_fairness     = optional(string)
   })
   default = null
 }

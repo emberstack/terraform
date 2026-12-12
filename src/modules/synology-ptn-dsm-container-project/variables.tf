@@ -52,7 +52,8 @@ variable "rebuild_triggers" {
 }
 
 variable "deletion_protection" {
-  description = "While true, Terraform refuses to delete the project folder. Null keeps the provider's default, true. Destroying the module removes the project and its compose file either way."
+  description = "While true, Terraform refuses to delete the project folder, which also stops a destroy of the whole project at plan time. The project and its compose file have no protection of their own. Defaults to false."
   type        = bool
-  default     = null
+  default     = false
+  nullable    = false
 }
