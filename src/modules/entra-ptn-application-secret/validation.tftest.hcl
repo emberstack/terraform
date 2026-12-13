@@ -13,7 +13,7 @@ mock_provider "time" {
   mock_resource "time_rotating" {
     defaults = {
       id               = "2027-01-01T00:00:00Z"
-      unix             = 1798761600
+      unix             = 1814313600 # rotation_rfc3339, as the real resource reports it
       rotation_rfc3339 = "2027-06-30T00:00:00Z"
     }
   }
@@ -93,8 +93,8 @@ run "output_and_vault_opt_ins" {
   }
 
   assert {
-    condition     = azapi_resource_action.key_vault_secret[0].body.properties.attributes.exp == 1798761600 + (90 + 14) * 86400
-    error_message = "Vault expiry must be creation + days + grace_days, in epoch seconds."
+    condition     = azapi_resource_action.key_vault_secret[0].body.properties.attributes.exp == 1814313600 + 14 * 86400
+    error_message = "Vault expiry must be the rotation date + grace_days (the client secret's end_date), in epoch seconds."
   }
 
   assert {

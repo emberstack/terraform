@@ -13,8 +13,9 @@
 
 locals {
   # Seconds since the epoch, which Key Vault wants for `exp`. Same instant as
-  # the client secret's `end_date`.
-  expires_unix = time_rotating.this.unix + (var.rotation.days + var.rotation.grace_days) * 86400
+  # the client secret's `end_date`. `time_rotating`'s `unix` is its rotation
+  # instant, not its creation time, so only the grace period is added.
+  expires_unix = time_rotating.this.unix + var.rotation.grace_days * 86400
 }
 
 # -----------------------------------------------------------------------------
