@@ -52,17 +52,16 @@ resource "azuread_application_password" "this" {
 # A resource action rather than an azapi_resource: ARM can create and update
 # vault secrets but cannot delete them, so a managed resource would fail every
 # destroy. The value travels in `sensitive_body`, which is write-only and stays
-# out of this resource's state; `sensitive_body_version` sends it again
-# whenever the client secret is replaced.
+# out of this resource's state.
+#
+# A PUT without `value` is rejected (ParameterNotSpecified), and
+# `sensitive_body_version` decides when the value is sent. Its version is a
+# hash of the client secret's key ID and the rest of the body, so every PUT,
+# whether from a rotation or from a change of expiry, tags or content type,
+# carries the value.
 
-resource "azapi_resource_action" "key_vault_secret" {
-  count = var.key_vault_secret != null ? 1 : 0
-
-  type        = "Microsoft.KeyVault/vaults/secrets@2024-11-01"
-  resource_id = "${var.key_vault_secret.key_vault_id}/secrets/${var.key_vault_secret.name}"
-  method      = "PUT"
-
-  body = {
+locals {
+  key_vault_secret_body = var.key_vault_secret == null ? null : {
     tags = var.key_vault_secret.tags
     properties = merge(
       {
@@ -74,6 +73,16 @@ resource "azapi_resource_action" "key_vault_secret" {
       { for k, v in { contentType = var.key_vault_secret.content_type } : k => v if v != null },
     )
   }
+}
+
+resource "azapi_resource_action" "key_vault_secret" {
+  count = var.key_vault_secret != null ? 1 : 0
+
+  type        = "Microsoft.KeyVault/vaults/secrets@2024-11-01"
+  resource_id = "${var.key_vault_secret.key_vault_id}/secrets/${var.key_vault_secret.name}"
+  method      = "PUT"
+
+  body = local.key_vault_secret_body
 
   sensitive_body = {
     properties = {
@@ -82,7 +91,10 @@ resource "azapi_resource_action" "key_vault_secret" {
   }
 
   sensitive_body_version = {
-    "properties.value" = azuread_application_password.this.key_id
+    "properties.value" = sha256(jsonencode({
+      key_id = azuread_application_password.this.key_id
+      body   = local.key_vault_secret_body
+    }))
   }
 
   response_export_values = ["properties.secretUri", "properties.secretUriWithVersion"]

@@ -121,7 +121,8 @@ replacement is created before the old secret is deleted.
 
 **The value is opt-in on both paths.** `output_value` exposes it as the sensitive `value` output —
 which puts it in `terraform output -json` and anything that publishes outputs. `key_vault_secret`
-writes it to a vault secret whose expiry follows the client secret's, one new version per rotation.
+writes it to a vault secret whose expiry follows the client secret's. Each rotation, and each change of
+the vault secret's expiry, tags or content type, writes a new version carrying the value.
 With both left unset the value lives only in state.
 
 **The vault write is a control-plane PUT.** It is an `azapi_resource_action`, not an
