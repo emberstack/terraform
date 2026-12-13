@@ -12,6 +12,10 @@
 # last configured in state: a key changed on the device out of band is not
 # detected.
 #
+# `peertype = "dialup"` gives every dial-up user its own pre-shared key: the
+# members of `usrgrp` (local users only) authenticate with their password as
+# the key and their name as IKE ID, and the phase1 has no `psksecret`.
+#
 # Inputs left `null` are not sent and stay unmanaged. `certificates` is the
 # complete list when set. Empty from the start, the provider neither sends nor
 # reads the sub-table; emptying a list that was set sends an empty one, which
@@ -52,6 +56,7 @@ resource "fortios_vpnipsec_phase1interface" "this" {
   peerid       = var.peerid
   peer         = var.peer
   peergrp      = var.peergrp
+  usrgrp       = var.usrgrp
   eap          = var.eap
   eap_identity = var.eap_identity
   authusrgrp   = var.authusrgrp

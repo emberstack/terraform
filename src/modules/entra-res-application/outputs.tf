@@ -13,8 +13,8 @@ output "application" {
     object_id       = azuread_application.this.object_id
     client_id       = azuread_application.this.client_id
     display_name    = azuread_application.this.display_name
-    identifier_uris = sort(azuread_application.this.identifier_uris)
-    redirect_uris   = sort(try(one(azuread_application.this.web).redirect_uris, []))
+    identifier_uris = sort(coalesce(azuread_application.this.identifier_uris, toset([])))
+    redirect_uris   = sort(coalesce(try(one(azuread_application.this.web).redirect_uris, null), toset([])))
     logout_url      = try(one(azuread_application.this.web).logout_url, null)
   }
 }

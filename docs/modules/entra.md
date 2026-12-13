@@ -13,6 +13,7 @@ Modules on the `hashicorp/azuread` provider.
 | [`entra-ptn-group-collection`](../../src/modules/entra-ptn-group-collection/) | Many groups from one map — delegates to `entra-res-group` |
 | [`entra-ptn-group-memberships`](../../src/modules/entra-ptn-group-memberships/) | Arbitrary (group, principal) pairs, for membership managed independently of any group |
 | [`entra-ptn-pim-group`](../../src/modules/entra-ptn-pim-group/) | Brings an existing group under PIM — role management policies, eligibility and active assignment schedules |
+| [`entra-ptn-application-secret`](../../src/modules/entra-ptn-application-secret/) | Client secret for an existing application, [replaced on a schedule](#rotating-client-secrets), optionally exposed as an output and written to a Key Vault secret |
 
 `entra-ptn-group-collection` is the only module in the repository with an
 [`examples/basic/`](../../src/modules/entra-ptn-group-collection/examples/basic/).
@@ -106,3 +107,28 @@ it and delete it deliberately in Entra.
 
 `entra-res-application` does not do this. A service principal it creates belongs to an application
 the same configuration owns, and goes when that application goes.
+
+## Rotating client secrets
+
+`entra-ptn-application-secret` adds a client secret to an application created elsewhere. It is the
+only module in the repository that also uses `azure/azapi` and `hashicorp/time`, because the
+secret's lifecycle needs both.
+
+**Rotation happens on apply.** `time_rotating` marks a rotation date `rotation.days` after creation;
+the first plan after that date replaces the secret. Nothing runs on the date itself, so the secret
+stays valid for `rotation.grace_days` beyond it, and an apply has to land inside that window. The
+replacement is created before the old secret is deleted.
+
+**The value is opt-in on both paths.** `output_value` exposes it as the sensitive `value` output —
+which puts it in `terraform output -json` and anything that publishes outputs. `key_vault_secret`
+writes it to a vault secret whose expiry follows the client secret's, one new version per rotation.
+With both left unset the value lives only in state.
+
+**The vault write is a control-plane PUT.** It is an `azapi_resource_action`, not an
+`azapi_resource`, because ARM has no delete for vault secrets: destroying the module leaves the vault
+secret in place. The caller needs `Microsoft.KeyVault/vaults/secrets/write` on the vault — Owner,
+Contributor or Key Vault Contributor; data-plane roles such as Key Vault Secrets Officer lack it.
+The value goes in the write-only `sensitive_body`, so the action's state does not hold it.
+
+A rotated secret reaches its consumers only if they read it from the vault, or someone hands it to
+them. A consumer holding the old value stops working the moment the old secret is deleted.

@@ -247,6 +247,7 @@ address respectively. All three are kept in sync.
 |---|---|
 | [`fortios-res-fortigate-user-setting`](../../src/modules/fortios-res-fortigate-user-setting/) | Global user authentication settings |
 | [`fortios-res-fortigate-user-saml`](../../src/modules/fortios-res-fortigate-user-saml/) | SAML identity provider |
+| [`fortios-res-fortigate-user-local`](../../src/modules/fortios-res-fortigate-user-local/) | Local password user, also a dial-up IPsec per-user pre-shared key |
 | [`fortios-res-fortigate-user-group`](../../src/modules/fortios-res-fortigate-user-group/) | User group with members and remote-server group matches |
 | [`fortios-res-fortigate-system-saml`](../../src/modules/fortios-res-fortigate-system-saml/) | Administrator SAML SSO, with the FortiGate as service provider |
 | [`fortios-res-fortigate-user-nacpolicy`](../../src/modules/fortios-res-fortigate-user-nacpolicy/) | NAC policy |

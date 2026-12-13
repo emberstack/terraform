@@ -249,10 +249,15 @@ variable "authmethod" {
 }
 
 variable "psksecret" {
-  description = "Pre-shared key, as an ASCII string or hexadecimal with a leading `0x`. FortiOS never returns it, so a key changed on the device is not detected. `null` sends none."
+  description = "Pre-shared key, as an ASCII string or hexadecimal with a leading `0x`. FortiOS never returns it, so a key changed on the device is not detected. `null` sends none. Must be `null` with `peertype = \"dialup\"`, where each `usrgrp` member's password is its key."
   type        = string
   default     = null
   sensitive   = true
+
+  validation {
+    condition     = var.psksecret == null || var.peertype != "dialup"
+    error_message = "psksecret must be null with peertype = \"dialup\": each usrgrp member's password is its pre-shared key."
+  }
 }
 
 variable "certificates" {
@@ -263,7 +268,7 @@ variable "certificates" {
 }
 
 variable "peertype" {
-  description = "Which peer IDs to accept: `any`, `one` (`peerid`), `dialup` (a user group), `peer` (`peer` certificate) or `peergrp` (`peergrp`). `null` leaves it unmanaged."
+  description = "Which peer IDs to accept: `any`, `one` (`peerid`), `dialup` (per-user keys from `usrgrp`), `peer` (`peer` certificate) or `peergrp` (`peergrp`). `null` leaves it unmanaged."
   type        = string
   default     = null
 
@@ -289,6 +294,29 @@ variable "peergrp" {
   description = "Peer certificate group to accept, with `peertype = \"peergrp\"`. `null` leaves it unmanaged."
   type        = string
   default     = null
+}
+
+variable "usrgrp" {
+  description = <<-EOT
+    User group of per-user pre-shared keys, with `peertype = "dialup"`: each
+    member authenticates with its own password as the pre-shared key, and the
+    client's IKE ID (FortiClient's Local ID) is the member's name. FortiOS
+    accepts local users only and drops `psksecret` in this mode. `null` leaves
+    it unmanaged.
+  EOT
+
+  type    = string
+  default = null
+
+  validation {
+    condition     = var.usrgrp == null || var.peertype == "dialup"
+    error_message = "usrgrp is only used with peertype = \"dialup\"."
+  }
+
+  validation {
+    condition     = var.peertype != "dialup" || var.usrgrp != null
+    error_message = "peertype = \"dialup\" needs usrgrp: the group whose members' passwords are the pre-shared keys."
+  }
 }
 
 variable "eap" {
