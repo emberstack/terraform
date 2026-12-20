@@ -134,6 +134,12 @@ variable "switch_controller_dynamic" {
   default     = null
 }
 
+variable "switch_controller_fortilink_settings" {
+  description = "Name of the switch-controller FortiLink settings entry this FortiLink interface points to (FortiOS sets `fortilink` on a fresh FortiLink). Leave `null` when unused."
+  type        = string
+  default     = null
+}
+
 variable "switch_controller_nac" {
   description = "Name of the switch-controller NAC policy/segment this interface belongs to. Leave `null` to omit the field."
   type        = string

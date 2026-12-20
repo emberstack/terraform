@@ -42,12 +42,13 @@ resource "fortios_system_interface" "this" {
     }
   }
 
-  swc_first_create              = var.swc_first_create
-  switch_controller_dynamic     = var.switch_controller_dynamic
-  switch_controller_nac         = var.switch_controller_nac
-  switch_controller_access_vlan = var.switch_controller_access_vlan
-  switch_controller_feature     = var.switch_controller_feature
-  security_mode                 = var.security_mode
+  swc_first_create                     = var.swc_first_create
+  switch_controller_dynamic            = var.switch_controller_dynamic
+  switch_controller_nac                = var.switch_controller_nac
+  switch_controller_fortilink_settings = var.switch_controller_fortilink_settings
+  switch_controller_access_vlan        = var.switch_controller_access_vlan
+  switch_controller_feature            = var.switch_controller_feature
+  security_mode                        = var.security_mode
 
   auto_auth_extension_device = var.auto_auth_extension_device
   ike_saml_server            = var.ike_saml_server
