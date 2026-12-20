@@ -29,6 +29,28 @@ variable "dns_over_tls" {
   default     = null
 }
 
+variable "interface_select_method" {
+  description = "How the FortiGate picks the outgoing interface for its own DNS queries: `auto` follows the routing table, `sdwan` follows the SD-WAN rules, `specify` uses `interface`. `null` leaves it unmanaged."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.interface_select_method == null || contains(["auto", "sdwan", "specify"], var.interface_select_method)
+    error_message = "interface_select_method must be auto, sdwan or specify."
+  }
+}
+
+variable "interface" {
+  description = "Outgoing interface for DNS queries. Set it when, and only when, `interface_select_method` is `specify`."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = (var.interface != null) == (var.interface_select_method == "specify")
+    error_message = "interface must be set when, and only when, interface_select_method is specify."
+  }
+}
+
 variable "domains" {
   description = "Local domain search suffixes appended to unqualified lookups. Each entry becomes one `domain` block on the resource; empty list configures none."
   type        = list(string)
