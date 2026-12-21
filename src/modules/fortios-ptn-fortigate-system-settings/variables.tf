@@ -132,24 +132,34 @@ variable "system_settings" {
     Policy pages: `gui_advanced_policy`, `gui_allow_unnamed_policy`,
     `gui_implicit_policy`, `gui_local_in_policy`,
     `gui_multiple_interface_policy`, `gui_policy_based_ipsec`,
-    `gui_dynamic_routing`.
+    `gui_dynamic_routing`, `gui_policy_disclaimer`, `gui_policy_custom_tags`.
 
     Security profile pages: `gui_antivirus`, `gui_application_control`,
     `gui_dnsfilter`, `gui_dos_policy`, `gui_file_filter`, `gui_ips`,
     `gui_security_profile_group`, `gui_voip_profile`, `gui_waf_profile`,
-    `gui_webfilter`.
+    `gui_webfilter`, `gui_webfilter_advanced`, `gui_casb`, `gui_dlp_advanced`,
+    `gui_dlp_profile`, `gui_icap`, `gui_spamfilter`, `gui_videofilter`,
+    `gui_virtual_patch_profile`, `gui_threat_weight`.
 
     Network service pages: `gui_dns_database`, `gui_dhcp_advanced`,
     `gui_load_balance`, `gui_multicast_policy`, `gui_traffic_shaping`,
-    `gui_explicit_proxy`.
+    `gui_explicit_proxy`, `gui_wan_load_balancing`,
+    `gui_route_tag_address_creation`, `gui_wanopt_cache`.
 
-    VPN pages: `gui_vpn`, `gui_sslvpn`, `gui_ztna`.
+    VPN pages: `gui_vpn`, `gui_sslvpn`, `gui_sslvpn_personal_bookmarks`,
+    `gui_sslvpn_realms`, `gui_ztna`.
 
     Fabric controller pages: `gui_wireless_controller`, `gui_ap_profile`,
     `gui_fortiap_split_tunneling`, `gui_switch_controller`,
-    `gui_fortiextender_controller`.
+    `gui_fortiextender_controller`, `gui_advanced_switch_features`,
+    `gui_advanced_wireless_features`.
 
-    Misc: `gui_email_collection`, `gui_object_colors`.
+    Misc: `gui_email_collection`, `gui_object_colors`, `gui_dynamic_device_os_id`,
+    `gui_fortitelemetry`, `gui_ot`, `gui_reverse_connector`.
+
+    Not exposed: `gui-app-detection-sdwan`, `gui-custom-application-classification`
+    and `gui-pcp-server`, which FortiOS 8.0.3 has but provider 1.26.2's
+    `fortios_system_settings` does not.
 
     Note that some of these are gated by the device: enabling a controller page
     on a model or licence that does not support it is silently ignored and will
@@ -163,6 +173,8 @@ variable "system_settings" {
     gui_multiple_interface_policy = optional(string)
     gui_policy_based_ipsec        = optional(string)
     gui_dynamic_routing           = optional(string)
+    gui_policy_disclaimer         = optional(string)
+    gui_policy_custom_tags        = optional(string)
 
     gui_antivirus              = optional(string)
     gui_application_control    = optional(string)
@@ -174,26 +186,46 @@ variable "system_settings" {
     gui_voip_profile           = optional(string)
     gui_waf_profile            = optional(string)
     gui_webfilter              = optional(string)
+    gui_webfilter_advanced     = optional(string)
+    gui_casb                   = optional(string)
+    gui_dlp_advanced           = optional(string)
+    gui_dlp_profile            = optional(string)
+    gui_icap                   = optional(string)
+    gui_spamfilter             = optional(string)
+    gui_videofilter            = optional(string)
+    gui_virtual_patch_profile  = optional(string)
+    gui_threat_weight          = optional(string)
 
-    gui_dns_database     = optional(string)
-    gui_dhcp_advanced    = optional(string)
-    gui_load_balance     = optional(string)
-    gui_multicast_policy = optional(string)
-    gui_traffic_shaping  = optional(string)
-    gui_explicit_proxy   = optional(string)
+    gui_dns_database               = optional(string)
+    gui_dhcp_advanced              = optional(string)
+    gui_load_balance               = optional(string)
+    gui_multicast_policy           = optional(string)
+    gui_traffic_shaping            = optional(string)
+    gui_explicit_proxy             = optional(string)
+    gui_wan_load_balancing         = optional(string)
+    gui_route_tag_address_creation = optional(string)
+    gui_wanopt_cache               = optional(string)
 
-    gui_vpn    = optional(string)
-    gui_sslvpn = optional(string)
-    gui_ztna   = optional(string)
+    gui_vpn                       = optional(string)
+    gui_sslvpn                    = optional(string)
+    gui_ztna                      = optional(string)
+    gui_sslvpn_personal_bookmarks = optional(string)
+    gui_sslvpn_realms             = optional(string)
 
-    gui_wireless_controller      = optional(string)
-    gui_ap_profile               = optional(string)
-    gui_fortiap_split_tunneling  = optional(string)
-    gui_switch_controller        = optional(string)
-    gui_fortiextender_controller = optional(string)
+    gui_wireless_controller        = optional(string)
+    gui_ap_profile                 = optional(string)
+    gui_fortiap_split_tunneling    = optional(string)
+    gui_switch_controller          = optional(string)
+    gui_fortiextender_controller   = optional(string)
+    gui_advanced_switch_features   = optional(string)
+    gui_advanced_wireless_features = optional(string)
 
-    gui_email_collection = optional(string)
-    gui_object_colors    = optional(string)
+    gui_email_collection     = optional(string)
+    gui_object_colors        = optional(string)
+    gui_dynamic_device_os_id = optional(string)
+    gui_fortitelemetry       = optional(string)
+    gui_ot                   = optional(string)
+    gui_reverse_connector    = optional(string)
   })
   default = {}
 }
