@@ -128,6 +128,12 @@ variable "switch_controller_fortilink_settings" {
   default     = null
 }
 
+variable "switch_controller_iot_scanning" {
+  description = "On a FortiLink interface, whether the FortiGate identifies devices behind its managed FortiSwitches through FortiGuard IoT Detection (device inventory, NAC by device type). One of `enable` or `disable`. Leave `null` to keep the device value."
+  type        = string
+  default     = null
+}
+
 variable "switch_controller_nac" {
   description = "Name of the switch-controller NAC policy applied to this VLAN. Leave `null` when unused."
   type        = string

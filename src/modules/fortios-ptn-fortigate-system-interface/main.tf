@@ -55,6 +55,7 @@ resource "fortios_system_interface" "this" {
   swc_first_create                     = var.swc_first_create
   switch_controller_dynamic            = var.switch_controller_dynamic
   switch_controller_nac                = var.switch_controller_nac
+  switch_controller_iot_scanning       = var.switch_controller_iot_scanning
   switch_controller_fortilink_settings = var.switch_controller_fortilink_settings
   switch_controller_access_vlan        = var.switch_controller_access_vlan
   switch_controller_feature            = var.switch_controller_feature
