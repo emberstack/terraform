@@ -97,6 +97,11 @@ output "application_load_balancer_identity" {
   }
 }
 
+output "maintenance_configuration_resource_ids" {
+  description = "Resource IDs of the planned maintenance windows, keyed by configuration name."
+  value       = { for k, v in azapi_resource.maintenance_configurations : k => v.id }
+}
+
 output "lock_resource_id" {
   description = "Resource ID of the management lock, or null when `lock` is unset."
   value       = try(azapi_resource.lock[0].id, null)

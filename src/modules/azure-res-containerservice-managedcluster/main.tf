@@ -406,6 +406,55 @@ resource "azapi_update_resource" "kubernetes_version" {
 }
 
 # -----------------------------------------------------------------------------
+# Planned maintenance
+# -----------------------------------------------------------------------------
+# A child resource per window rather than a cluster property, so it neither
+# rewrites the cluster nor depends on the cluster's preview API version.
+# Optional members left out are sent as nothing (`ignore_null_property`), and
+# AzAPI compares only what the body declares, so ARM's own `startDate` on a
+# window created without one never shows as drift. `locks` keeps a window
+# write from landing in the middle of a cluster update.
+
+resource "azapi_resource" "maintenance_configurations" {
+  for_each = var.maintenance_configurations
+
+  type      = "Microsoft.ContainerService/managedClusters/maintenanceConfigurations@2026-01-01"
+  name      = each.key
+  parent_id = azapi_resource.this.id
+  body = {
+    properties = {
+      maintenanceWindow = {
+        schedule = {
+          daily = each.value.schedule.daily == null ? null : {
+            intervalDays = each.value.schedule.daily.interval_days
+          }
+          weekly = each.value.schedule.weekly == null ? null : {
+            dayOfWeek     = each.value.schedule.weekly.day_of_week
+            intervalWeeks = each.value.schedule.weekly.interval_weeks
+          }
+          absoluteMonthly = each.value.schedule.absolute_monthly == null ? null : {
+            dayOfMonth     = each.value.schedule.absolute_monthly.day_of_month
+            intervalMonths = each.value.schedule.absolute_monthly.interval_months
+          }
+          relativeMonthly = each.value.schedule.relative_monthly == null ? null : {
+            dayOfWeek      = each.value.schedule.relative_monthly.day_of_week
+            weekIndex      = each.value.schedule.relative_monthly.week_index
+            intervalMonths = each.value.schedule.relative_monthly.interval_months
+          }
+        }
+        durationHours   = each.value.duration_hours
+        startTime       = each.value.start_time
+        utcOffset       = each.value.utc_offset
+        startDate       = each.value.start_date
+        notAllowedDates = length(each.value.not_allowed_dates) == 0 ? null : each.value.not_allowed_dates
+      }
+    }
+  }
+  ignore_null_property = true
+  locks                = [azapi_resource.this.id]
+}
+
+# -----------------------------------------------------------------------------
 # Lock
 # -----------------------------------------------------------------------------
 

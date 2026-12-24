@@ -277,6 +277,127 @@ variable "upgrade_override" {
   EOT
 }
 
+variable "maintenance_configurations" {
+  type = map(object({
+    schedule = object({
+      daily = optional(object({
+        interval_days = number
+      }))
+      weekly = optional(object({
+        day_of_week    = string
+        interval_weeks = optional(number, 1)
+      }))
+      absolute_monthly = optional(object({
+        day_of_month    = number
+        interval_months = optional(number, 1)
+      }))
+      relative_monthly = optional(object({
+        day_of_week     = string
+        week_index      = string
+        interval_months = optional(number, 1)
+      }))
+    })
+    duration_hours = number
+    start_time     = string
+    utc_offset     = optional(string, "+00:00")
+    start_date     = optional(string, null)
+    not_allowed_dates = optional(list(object({
+      start = string
+      end   = string
+    })), [])
+  }))
+  default     = {}
+  description = <<-EOT
+    Planned maintenance windows, keyed by configuration name:
+    `aksManagedAutoUpgradeSchedule` (when `upgrade_channel` may move the
+    Kubernetes version), `aksManagedNodeOSUpgradeSchedule` (when
+    `node_os_upgrade_channel` may roll node images) or `default` (AKS's own
+    weekly releases). Without one, AKS picks the time.
+
+    - `schedule`: exactly one of `daily` (node OS schedule only), `weekly`,
+      `absolute_monthly` or `relative_monthly` (`week_index` is `First`,
+      `Second`, `Third`, `Fourth` or `Last`).
+    - `duration_hours`: 4 to 24. Auto-upgrade needs at least four.
+    - `start_time`: `HH:mm` in `utc_offset`.
+    - `utc_offset`: a fixed offset such as `+02:00`. It does not follow daylight
+      saving time.
+    - `start_date`: `YYYY-MM-DD`. ARM uses the creation date when it is null.
+    - `not_allowed_dates`: `YYYY-MM-DD` ranges in which no maintenance starts.
+
+    Work that starts inside a window finishes even if it runs past the end. AKS
+    needs about 15 minutes after a change before the window applies.
+  EOT
+  nullable    = false
+
+  validation {
+    condition = alltrue([
+      for k, _ in var.maintenance_configurations :
+      contains(["default", "aksManagedAutoUpgradeSchedule", "aksManagedNodeOSUpgradeSchedule"], k)
+    ])
+    error_message = "maintenance_configurations keys must be default, aksManagedAutoUpgradeSchedule or aksManagedNodeOSUpgradeSchedule."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.maintenance_configurations :
+      length([for s in [v.schedule.daily, v.schedule.weekly, v.schedule.absolute_monthly, v.schedule.relative_monthly] : s if s != null]) == 1
+    ])
+    error_message = "Each maintenance configuration sets exactly one of schedule.daily, weekly, absolute_monthly or relative_monthly."
+  }
+
+  validation {
+    condition = alltrue([
+      for k, v in var.maintenance_configurations :
+      v.schedule.daily == null || k == "aksManagedNodeOSUpgradeSchedule"
+    ])
+    error_message = "schedule.daily is only accepted on aksManagedNodeOSUpgradeSchedule."
+  }
+
+  validation {
+    condition = alltrue([
+      for v in values(var.maintenance_configurations) :
+      v.duration_hours >= 4 && v.duration_hours <= 24 && floor(v.duration_hours) == v.duration_hours
+    ])
+    error_message = "maintenance_configurations duration_hours must be a whole number from 4 to 24."
+  }
+
+  validation {
+    condition = alltrue([
+      for v in values(var.maintenance_configurations) :
+      can(regex("^([01][0-9]|2[0-3]):[0-5][0-9]$", v.start_time)) && can(regex("^[+-](0[0-9]|1[0-4]):[0-5][0-9]$", v.utc_offset))
+    ])
+    error_message = "maintenance_configurations start_time must be HH:mm and utc_offset +HH:mm or -HH:mm."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for v in values(var.maintenance_configurations) : [
+        for d in compact([try(v.schedule.weekly.day_of_week, null), try(v.schedule.relative_monthly.day_of_week, null)]) :
+        contains(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], d)
+      ]
+    ]))
+    error_message = "maintenance_configurations day_of_week must be a day name, Monday to Sunday."
+  }
+
+  validation {
+    condition = alltrue([
+      for v in values(var.maintenance_configurations) :
+      v.schedule.relative_monthly == null || contains(["First", "Second", "Third", "Fourth", "Last"], try(v.schedule.relative_monthly.week_index, ""))
+    ])
+    error_message = "maintenance_configurations relative_monthly.week_index must be First, Second, Third, Fourth or Last."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for v in values(var.maintenance_configurations) : concat(
+        [v.start_date == null || can(regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", v.start_date))],
+        [for d in v.not_allowed_dates : can(regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", d.start)) && can(regex("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", d.end))],
+      )
+    ]))
+    error_message = "maintenance_configurations start_date and not_allowed_dates must be YYYY-MM-DD."
+  }
+}
+
 variable "node_provisioning_profile" {
   type = object({
     mode = optional(string, "Manual")
