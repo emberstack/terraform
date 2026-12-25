@@ -27,7 +27,7 @@ Directory names follow AVM-style `<provider>-<kind>-<service>-<resource>`:
 
 | Segment | Values |
 |---|---|
-| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `synology` (DSM) |
+| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `synology` (DSM), `technitium` (Technitium DNS Server) |
 | kind | `res`, `ptn`, `utl` |
 
 - **`res`** — resource module. Wraps a single logical resource plus tightly-coupled children.
@@ -35,7 +35,8 @@ Directory names follow AVM-style `<provider>-<kind>-<service>-<resource>`:
 - **`utl`** — utility module. Pure computation: no resources, no providers.
 
 FortiGate modules carry an extra platform segment: `fortios-<kind>-fortigate-<service>-<resource>`,
-and Synology modules one of their own: `synology-<kind>-dsm-<resource>`.
+Synology modules one of their own, `synology-<kind>-dsm-<resource>`, and Technitium modules
+`technitium-<kind>-dns-<resource>`.
 
 ## Modules
 
@@ -52,6 +53,7 @@ modules carry nested submodules, documented alongside their parent.
 | Helm | `hashicorp/helm` | [Guide](docs/modules/helm.md) |
 | Kubernetes | `hashicorp/kubernetes` | [Guide](docs/modules/kubernetes.md) |
 | Synology | `emberstack/synology` | [Guide](docs/modules/synology.md) |
+| Technitium | `darkhonor/technitium` | [Guide](docs/modules/technitium.md) |
 
 ## Requirements
 

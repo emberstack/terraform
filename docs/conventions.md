@@ -14,7 +14,7 @@ azure-res-network-privatednszone
 
 | Segment | Values |
 |---|---|
-| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `synology` (DSM) |
+| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `synology` (DSM), `technitium` (Technitium DNS Server) |
 | kind | `res`, `ptn`, `utl` |
 
 ### Kinds
@@ -38,6 +38,11 @@ pure arithmetic and touches no device.
 Synology modules carry a `dsm` segment: `synology-<kind>-dsm-<resource>`, where the resource part
 follows the provider's type name (`synology_terminal` → `synology-res-dsm-terminal`). A type that
 already starts with `dsm_` drops the repeat (`synology_dsm_update` → `synology-res-dsm-update`).
+
+### The Technitium platform segment
+
+Technitium modules carry a `dns` segment: `technitium-<kind>-dns-<resource>`, where the resource part
+follows the provider's type name (`technitium_cluster` → `technitium-res-dns-cluster`).
 
 ### `ptn` does not imply delegation
 
