@@ -243,9 +243,10 @@ address respectively. All three are kept in sync.
 | [`fortios-res-fortigate-system-automationstitch`](../../src/modules/fortios-res-fortigate-system-automationstitch/) | Automation stitch |
 | [`fortios-res-fortigate-system-external-resource`](../../src/modules/fortios-res-fortigate-system-external-resource/) | External threat/address feed |
 | [`fortios-res-fortigate-vpncertificate-remote`](../../src/modules/fortios-res-fortigate-vpncertificate-remote/) | Remote certificate |
-| [`fortios-res-fortigate-vpncertificate-local`](../../src/modules/fortios-res-fortigate-vpncertificate-local/) | Local certificate enrolled through ACME |
+| [`fortios-res-fortigate-vpncertificate-local`](../../src/modules/fortios-res-fortigate-vpncertificate-local/) | Local certificate: enrolled by FortiOS over ACME, or imported from a certificate and key issued elsewhere |
 | [`fortios-ptn-fortigate-system-interface`](../../src/modules/fortios-ptn-fortigate-system-interface/) | Interface with its DHCP server, DNS service and matching firewall address objects — [optional NTP listener via REST](#fortios-ptn-fortigate-system-interface) |
 | [`fortios-ptn-fortigate-system-settings`](../../src/modules/fortios-ptn-fortigate-system-settings/) | Global, NTP and VDOM settings together |
+| [`fortios-ptn-fortigate-vpncertificate-ca-collection`](../../src/modules/fortios-ptn-fortigate-vpncertificate-ca-collection/) | CA certificates from one map — e.g. the intermediates that complete an imported local certificate's chain |
 | [`fortios-ptn-fortigate-system-ntp-interface`](../../src/modules/fortios-ptn-fortigate-system-ntp-interface/) | [Single NTP listener interface via REST](#fortios-ptn-fortigate-system-ntp-interface) |
 | [`fortios-ptn-fortigate-hide-forticonverter-prompt`](../../src/modules/fortios-ptn-fortigate-hide-forticonverter-prompt/) | [Automation stitch that suppresses the FortiConverter GUI prompt](#hide-forticonverter-prompt) |
 
