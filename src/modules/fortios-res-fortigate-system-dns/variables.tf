@@ -29,6 +29,17 @@ variable "dns_over_tls" {
   default     = null
 }
 
+variable "server_select_method" {
+  description = "How the FortiGate chooses between `primary` and `secondary`: `least-rtt` (FortiOS's default) queries whichever answers fastest, `failover` uses `secondary` only while `primary` does not answer. Use `failover` when the two servers return different answers, such as an internal resolver and a public one. `null` leaves it unmanaged."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.server_select_method == null || contains(["least-rtt", "failover"], var.server_select_method)
+    error_message = "server_select_method must be least-rtt or failover."
+  }
+}
+
 variable "interface_select_method" {
   description = "How the FortiGate picks the outgoing interface for its own DNS queries: `auto` follows the routing table, `sdwan` follows the SD-WAN rules, `specify` uses `interface`. `null` leaves it unmanaged."
   type        = string
