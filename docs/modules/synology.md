@@ -12,6 +12,7 @@ A type that already starts with `dsm_` drops the repeat: `synology_dsm_update` i
 | Module | What it manages | Submodules |
 |---|---|---|
 | [`synology-ptn-dsm-container-project`](../../src/modules/synology-ptn-dsm-container-project/) | A Container Manager project with its folder and a compose file the module writes, rebuilt in the same apply when the file changes | — |
+| [`synology-res-dsm-certificate`](../../src/modules/synology-res-dsm-certificate/) | A certificate imported into DSM with its chain, and the services it serves; the private key is write-only, and new material is imported into the same certificate | — |
 | [`synology-res-dsm-fileservice-afp`](../../src/modules/synology-res-dsm-fileservice-afp/) | AFP, DSM's Apple Filing Protocol service | — |
 | [`synology-res-dsm-fileservice-ftp`](../../src/modules/synology-res-dsm-fileservice-ftp/) | FTP and FTPS: DSM's FTP service, its ports, passive range, limits and encryption | — |
 | [`synology-res-dsm-fileservice-nfs`](../../src/modules/synology-res-dsm-fileservice-nfs/) | NFS: DSM's NFS service and the highest protocol version it serves | — |
@@ -64,3 +65,14 @@ The provider reads the DSM password only from `SYNOLOGY_PASSWORD` or the file na
 environment variable too. A caller can therefore configure the provider without a `provider` block.
 Pin DSM's self-signed certificate with `SYNOLOGY_TLS_SPKI_SHA256` rather than turning verification
 off.
+
+## Serving DSM's own interface changes the provider's certificate
+
+Binding `system`/`default` in `synology-res-dsm-certificate`, or importing new material into the
+certificate serving it, changes the certificate on the HTTPS port the provider connects to, and DSM
+restarts its web server during the apply. List the new key's pin next to the old one before that
+apply: a pin ignores the host name, so the endpoint can stay as it is. A certificate whose key
+changes at every renewal needs a new pin each time, so once it serves DSM, move to
+`SYNOLOGY_CA_FILE` and an endpoint the certificate names. Providers up to 0.4.1 refuse to bind
+`system`/`default` at all.
+
