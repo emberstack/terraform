@@ -53,7 +53,7 @@ modules carry nested submodules, documented alongside their parent.
 | Helm | `hashicorp/helm` | [Guide](docs/modules/helm.md) |
 | Kubernetes | `hashicorp/kubernetes` | [Guide](docs/modules/kubernetes.md) |
 | Synology | `emberstack/synology` | [Guide](docs/modules/synology.md) |
-| Technitium | `darkhonor/technitium` | [Guide](docs/modules/technitium.md) |
+| Technitium | `darkhonor/technitium`, `ilijamt/technitium` (apps) | [Guide](docs/modules/technitium.md) |
 
 ## Requirements
 

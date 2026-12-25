@@ -25,7 +25,7 @@ works around — and lists every module in it.
 | [Helm](modules/helm.md) | `hashicorp/helm` |
 | [Kubernetes](modules/kubernetes.md) | `hashicorp/kubernetes` |
 | [Synology](modules/synology.md) | `emberstack/synology` |
-| [Technitium](modules/technitium.md) | `darkhonor/technitium` |
+| [Technitium](modules/technitium.md) | `darkhonor/technitium`, `ilijamt/technitium` (apps) |
 
 Nested submodules are documented alongside their parents.
 
