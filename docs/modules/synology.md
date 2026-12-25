@@ -11,7 +11,7 @@ A type that already starts with `dsm_` drops the repeat: `synology_dsm_update` i
 
 | Module | What it manages | Submodules |
 |---|---|---|
-| [`synology-ptn-dsm-container-project`](../../src/modules/synology-ptn-dsm-container-project/) | A Container Manager project with its folder and a compose file the module writes, rebuilt in the same apply when the file changes | — |
+| [`synology-ptn-dsm-container-project`](../../src/modules/synology-ptn-dsm-container-project/) | A Container Manager project with its folder and a compose file the module writes, rebuilt in the same apply when the file changes; secret files such as an `env_file` are written next to it write-only | — |
 | [`synology-res-dsm-certificate`](../../src/modules/synology-res-dsm-certificate/) | A certificate imported into DSM with its chain, and the services it serves; the private key is write-only, and new material is imported into the same certificate | — |
 | [`synology-res-dsm-fileservice-afp`](../../src/modules/synology-res-dsm-fileservice-afp/) | AFP, DSM's Apple Filing Protocol service | — |
 | [`synology-res-dsm-fileservice-ftp`](../../src/modules/synology-res-dsm-fileservice-ftp/) | FTP and FTPS: DSM's FTP service, its ports, passive range, limits and encryption | — |

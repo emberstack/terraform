@@ -8,6 +8,11 @@
 # file changes, so the file's MD5 goes into rebuild_triggers to rebuild in the
 # same apply.
 #
+# Secret files (an env_file, for example) are written write-only, so their
+# content stays out of plan and state, and DSM's copy is never read back: a
+# new version rewrites the file. Their versions go into rebuild_triggers too,
+# which also orders them before the build.
+#
 # Deletion protection defaults to off: the provider offers it for the folder
 # only, not the project or the compose file. force_destroy stays off, so a
 # destroy keeps a folder that still holds files the module did not write, such
@@ -24,13 +29,23 @@ resource "synology_filestation_file" "compose" {
   content = var.compose_content
 }
 
+resource "synology_filestation_file" "secret" {
+  for_each = var.secret_files
+
+  path               = "${synology_filestation_folder.this.path}/${each.key}"
+  content_wo         = var.secret_file_contents[each.key]
+  content_wo_version = each.value
+}
+
 resource "synology_container_project" "this" {
   name         = var.name
   path         = synology_filestation_folder.this.path
   compose_file = synology_filestation_file.compose.path
   running      = var.running
 
-  rebuild_triggers = merge(var.rebuild_triggers, {
-    compose_md5 = synology_filestation_file.compose.md5
-  })
+  rebuild_triggers = merge(
+    var.rebuild_triggers,
+    { for name, file in synology_filestation_file.secret : "secret:${name}" => tostring(file.content_wo_version) },
+    { compose_md5 = synology_filestation_file.compose.md5 },
+  )
 }
