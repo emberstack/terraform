@@ -216,6 +216,14 @@ address respectively. All three are kept in sync.
 | [`fortios-res-fortigate-vpnipsec-phase2interface`](../../src/modules/fortios-res-fortigate-vpnipsec-phase2interface/) | Phase2 selector on a phase1 interface |
 | [`fortios-res-fortigate-system-ipsecaggregate`](../../src/modules/fortios-res-fortigate-system-ipsecaggregate/) | IPsec aggregate bundling phase1 tunnels for redundancy or load-balancing |
 
+### Extension controller
+
+| Module | What it manages |
+|---|---|
+| [`fortios-res-fortigate-extensioncontroller-dataplan`](../../src/modules/fortios-res-fortigate-extensioncontroller-dataplan/) | FortiExtender cellular data plan: APN, authentication, allowance and billing |
+| [`fortios-res-fortigate-extensioncontroller-extenderprofile`](../../src/modules/fortios-res-fortigate-extensioncontroller-extenderprofile/) | FortiExtender profile: top-level settings and cellular block (data plans, controller report, per-modem SIM settings) |
+| [`fortios-res-fortigate-extensioncontroller-extender`](../../src/modules/fortios-res-fortigate-extensioncontroller-extender/) | FortiExtender entry: authorization, profile and WAN-extension interface bindings |
+
 ### Switch controller
 
 | Module | What it manages |
@@ -279,6 +287,10 @@ Pre-shared keys and secrets are marked `sensitive` in
 `fortios-res-fortigate-wirelesscontroller-vap`, `-mpskprofile` and
 `fortios-ptn-fortigate-wirelesscontroller-vap-nac`. `-vap` can generate a key with `random_password`,
 which puts the generated value in state by design.
+
+The extension-controller modules mark the data plan `password`, the extender and profile
+`login_password` and the profile's `sim_pin_codes` `sensitive`. The provider never reads any of them
+back, so a change made on the device is not detected.
 
 ## Re-binding NAC on an existing VAP
 
