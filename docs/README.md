@@ -24,6 +24,7 @@ works around — and lists every module in it.
 | [GitHub](modules/github.md) | `integrations/github` |
 | [Helm](modules/helm.md) | `hashicorp/helm` |
 | [Kubernetes](modules/kubernetes.md) | `hashicorp/kubernetes` |
+| [Proxmox VE](modules/proxmox.md) | `bpg/proxmox` |
 | [Synology](modules/synology.md) | `emberstack/synology` |
 | [Technitium](modules/technitium.md) | `darkhonor/technitium`, `ilijamt/technitium` (apps) |
 

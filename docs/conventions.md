@@ -14,7 +14,7 @@ azure-res-network-privatednszone
 
 | Segment | Values |
 |---|---|
-| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `synology` (DSM), `technitium` (Technitium DNS Server) |
+| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `proxmox` (Proxmox VE), `synology` (DSM), `technitium` (Technitium DNS Server) |
 | kind | `res`, `ptn`, `utl` |
 
 ### Kinds
@@ -32,6 +32,11 @@ azure-res-network-privatednszone
 FortiGate modules carry an extra segment: `fortios-<kind>-fortigate-<service>-<resource>`. Every
 device-facing FortiGate module uses it. The one exception is `fortios-utl-network-cidr`, which is
 pure arithmetic and touches no device.
+
+### The Proxmox VE platform segment
+
+Proxmox VE modules carry a `ve` segment: `proxmox-<kind>-ve-<resource>`, where the resource part
+follows the provider's current type name (`proxmox_acme_certificate` → `proxmox-res-ve-acme-certificate`).
 
 ### The Synology platform segment
 

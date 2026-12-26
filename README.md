@@ -27,7 +27,7 @@ Directory names follow AVM-style `<provider>-<kind>-<service>-<resource>`:
 
 | Segment | Values |
 |---|---|
-| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `synology` (DSM), `technitium` (Technitium DNS Server) |
+| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `proxmox` (Proxmox VE), `synology` (DSM), `technitium` (Technitium DNS Server) |
 | kind | `res`, `ptn`, `utl` |
 
 - **`res`** — resource module. Wraps a single logical resource plus tightly-coupled children.
@@ -35,8 +35,8 @@ Directory names follow AVM-style `<provider>-<kind>-<service>-<resource>`:
 - **`utl`** — utility module. Pure computation: no resources, no providers.
 
 FortiGate modules carry an extra platform segment: `fortios-<kind>-fortigate-<service>-<resource>`,
-Synology modules one of their own, `synology-<kind>-dsm-<resource>`, and Technitium modules
-`technitium-<kind>-dns-<resource>`.
+Proxmox VE modules `proxmox-<kind>-ve-<resource>`, Synology modules one of their own,
+`synology-<kind>-dsm-<resource>`, and Technitium modules `technitium-<kind>-dns-<resource>`.
 
 ## Modules
 
@@ -52,6 +52,7 @@ modules carry nested submodules, documented alongside their parent.
 | GitHub | `integrations/github` | [Guide](docs/modules/github.md) |
 | Helm | `hashicorp/helm` | [Guide](docs/modules/helm.md) |
 | Kubernetes | `hashicorp/kubernetes` | [Guide](docs/modules/kubernetes.md) |
+| Proxmox VE | `bpg/proxmox` | [Guide](docs/modules/proxmox.md) |
 | Synology | `emberstack/synology` | [Guide](docs/modules/synology.md) |
 | Technitium | `darkhonor/technitium`, `ilijamt/technitium` (apps) | [Guide](docs/modules/technitium.md) |
 
