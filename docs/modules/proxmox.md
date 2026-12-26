@@ -14,6 +14,7 @@ names for the same resources; modules use the current ones.
 |---|---|---|
 | [`proxmox-res-ve-acme-dns-plugin`](../../src/modules/proxmox-res-ve-acme-dns-plugin/) | A cluster-wide DNS-01 challenge plugin, with write-only credentials | — |
 | [`proxmox-res-ve-acme-certificate`](../../src/modules/proxmox-res-ve-acme-certificate/) | One node's ACME domains and the certificate ordered for them | — |
+| [`proxmox-ptn-ve-apt-repository-collection`](../../src/modules/proxmox-ptn-ve-apt-repository-collection/) | One node's package repositories, enabled or disabled by handle or by file and index | — |
 
 ## Credentials stay in the environment
 
@@ -44,3 +45,19 @@ restarts `pveproxy`; Proxmox VE renews it on the node before it expires. Proxmox
 domains, so a name every node must answer for, such as a cluster address behind a load balancer, goes
 on every node's certificate next to the node's own name. Keep each node's set of names distinct: a CA
 such as Let's Encrypt limits how often the very same set can be issued.
+
+## Repositories are per node and never removed
+
+Package repositories live in each node's own `/etc/apt/sources.list.d`, not in the cluster's shared
+configuration, so `proxmox-ptn-ve-apt-repository-collection` runs once per node. The API can add a
+standard repository and switch any entry on or off, but cannot remove one, and the provider's delete
+only forgets it: disable an entry before dropping it from the inputs.
+
+A cluster without a subscription disables `enterprise` and enables `no-subscription` in
+`standard_repositories`. Adding a standard repository that is already configured only re-enables it,
+so listing `enterprise` in order to disable it is safe.
+
+The provider resolves Ceph handles only for releases it knows, up to Squid as of 0.127, while Proxmox VE
+9.3 installs Ceph Tentacle. Address those entries in `repositories` by file and index instead, such as
+`/etc/apt/sources.list.d/ceph.sources` at index 0 for the Tentacle enterprise entry the installer
+writes. An entry must already exist there: `repositories` switches entries, it never adds them.
