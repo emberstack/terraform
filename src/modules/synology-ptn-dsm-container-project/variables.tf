@@ -39,6 +39,18 @@ variable "compose_content" {
   }
 }
 
+variable "files" {
+  description = "Plain files the module writes in `path` before the project builds, keyed by file name, such as `Dockerfile` for a service's `build`. Each value is the file's content as UTF-8 text, stored in state; keep secrets in `secret_files`. A change rewrites the file and rebuilds the project in the same apply, but Container Manager builds an image only when its tag is missing: tag a built image with a hash of its build files so a change builds it again."
+  type        = map(string)
+  default     = {}
+  nullable    = false
+
+  validation {
+    condition     = alltrue([for name in keys(var.files) : can(regex("^[A-Za-z0-9._-]+$", name)) && !contains([".", "..", var.compose_file_name], name) && !contains(keys(var.secret_files), name)])
+    error_message = "files keys must be plain file names (letters, digits, ., _ and -), other than . or .., the compose file's name and the names in secret_files."
+  }
+}
+
 variable "secret_files" {
   description = "Files with secrets the module writes in `path` before the project builds, keyed by file name, such as `app.env` for a service's `env_file`. Each value is the file's version: the content in `secret_file_contents` is written on create and again only when the version changes, which also rebuilds the project."
   type        = map(number)
@@ -72,7 +84,7 @@ variable "running" {
 }
 
 variable "rebuild_triggers" {
-  description = "Extra values whose change rebuilds the project, such as a date to pull newer images under the same tags. The module adds the compose file's MD5 itself."
+  description = "Extra values whose change rebuilds the project, such as a date to pull newer images under the same tags. The module adds the MD5s of the compose file and of `files` itself."
   type        = map(string)
   default     = {}
 }

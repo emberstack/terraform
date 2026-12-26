@@ -11,7 +11,7 @@ A type that already starts with `dsm_` drops the repeat: `synology_dsm_update` i
 
 | Module | What it manages | Submodules |
 |---|---|---|
-| [`synology-ptn-dsm-container-project`](../../src/modules/synology-ptn-dsm-container-project/) | A Container Manager project with its folder and a compose file the module writes, rebuilt in the same apply when the file changes; secret files such as an `env_file` are written next to it write-only | — |
+| [`synology-ptn-dsm-container-project`](../../src/modules/synology-ptn-dsm-container-project/) | A Container Manager project with its folder and a compose file the module writes, rebuilt in the same apply when the file changes; plain files such as a `Dockerfile`, and secret files such as an `env_file` (write-only), are written next to it | — |
 | [`synology-res-dsm-certificate`](../../src/modules/synology-res-dsm-certificate/) | A certificate imported into DSM with its chain, and the services it serves; the private key is write-only, new material is imported into the same certificate, and it can be made DSM's default | — |
 | [`synology-res-dsm-fileservice-afp`](../../src/modules/synology-res-dsm-fileservice-afp/) | AFP, DSM's Apple Filing Protocol service | — |
 | [`synology-res-dsm-fileservice-ftp`](../../src/modules/synology-res-dsm-fileservice-ftp/) | FTP and FTPS: DSM's FTP service, its ports, passive range, limits and encryption | — |
@@ -66,6 +66,39 @@ The provider reads the DSM password only from `SYNOLOGY_PASSWORD` or the file na
 environment variable too. A caller can therefore configure the provider without a `provider` block.
 Pin DSM's self-signed certificate with `SYNOLOGY_TLS_SPKI_SHA256` rather than turning verification
 off.
+
+## Container Manager builds images only under new tags
+
+Container Manager builds a project with compose's classic builder, not BuildKit. Two consequences
+for a service with a `build` section:
+
+- `dockerfile_inline` is ignored, and the build fails looking for a `Dockerfile`. Write the
+  Dockerfile as a file with `files` in `synology-ptn-dsm-container-project`; `build.context` may also
+  point at a folder next to the project's.
+- A build only builds an image whose tag is missing. When the Dockerfile or a build argument changes
+  under the same tag, the project rebuilds but the containers are recreated from the old image. Put a
+  hash of the build inputs in the tag, so that every change is a new tag and the compose file changes
+  with it:
+
+```hcl
+locals {
+  dockerfile = file("${path.module}/Dockerfile")
+}
+
+module "project" {
+  source = "git::https://github.com/emberstack/terraform.git//src/modules/synology-ptn-dsm-container-project?ref=vX.Y.Z"
+
+  name  = "app"
+  path  = "/docker/app"
+  files = { Dockerfile = local.dockerfile }
+  compose_content = templatefile("${path.module}/compose.yaml", {
+    tag = substr(sha256(local.dockerfile), 0, 12)
+  })
+}
+```
+
+`build.pull: true` re-checks the base image at each build. Images under old tags stay on DSM until
+they are deleted.
 
 ## Serving DSM's own interface changes the provider's certificate
 

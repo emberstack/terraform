@@ -8,6 +8,12 @@
 # file changes, so the file's MD5 goes into rebuild_triggers to rebuild in the
 # same apply.
 #
+# Plain files (a Dockerfile, for example) are written the same way, and their
+# MD5s go into rebuild_triggers too. Container Manager builds with compose's
+# classic builder, so dockerfile_inline is ignored and a Dockerfile has to be
+# a file; and its build only builds an image whose tag is missing, so a build
+# input that changes under the same tag needs a new tag to take effect.
+#
 # Secret files (an env_file, for example) are written write-only, so their
 # content stays out of plan and state, and DSM's copy is never read back: a
 # new version rewrites the file. Their versions go into rebuild_triggers too,
@@ -29,6 +35,13 @@ resource "synology_filestation_file" "compose" {
   content = var.compose_content
 }
 
+resource "synology_filestation_file" "file" {
+  for_each = var.files
+
+  path    = "${synology_filestation_folder.this.path}/${each.key}"
+  content = each.value
+}
+
 resource "synology_filestation_file" "secret" {
   for_each = var.secret_files
 
@@ -45,6 +58,7 @@ resource "synology_container_project" "this" {
 
   rebuild_triggers = merge(
     var.rebuild_triggers,
+    { for name, file in synology_filestation_file.file : "file:${name}" => file.md5 },
     { for name, file in synology_filestation_file.secret : "secret:${name}" => tostring(file.content_wo_version) },
     { compose_md5 = synology_filestation_file.compose.md5 },
   )

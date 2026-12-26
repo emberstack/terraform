@@ -23,6 +23,17 @@ output "real_path" {
   value       = synology_filestation_folder.this.real_path
 }
 
+output "files" {
+  description = "The plain files' paths and MD5 digests, keyed as in `files`: `path` from the shared folder, `real_path` on the volume, and `md5`."
+  value = {
+    for name, file in synology_filestation_file.file : name => {
+      path      = file.path
+      real_path = file.real_path
+      md5       = file.md5
+    }
+  }
+}
+
 output "secret_files" {
   description = "The secret files' paths, keyed as in `secret_files`: `path` from the shared folder and `real_path` on the volume."
   value = {
