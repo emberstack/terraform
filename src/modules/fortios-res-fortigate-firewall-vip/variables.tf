@@ -10,7 +10,7 @@ variable "name" {
 }
 
 variable "type" {
-  description = "VIP type, e.g. `static-nat` or `server-load-balance`. `null` leaves it unmanaged; FortiOS defaults to `static-nat`."
+  description = "VIP type, e.g. `static-nat` or `server-load-balance`. `null` leaves it unmanaged; FortiOS defaults to `static-nat`. A `server-load-balance` VIP is a virtual server: it balances across `realservers` instead of mapping to `mappedip`."
   type        = string
   default     = null
 }
@@ -22,13 +22,14 @@ variable "extip" {
 }
 
 variable "mappedip" {
-  description = "Internal addresses or ranges the external address maps to. Each entry becomes one `mappedip` block."
+  description = "Internal addresses or ranges the external address maps to. Each entry becomes one `mappedip` block. Required unless `type` is `server-load-balance`, which maps to `realservers` instead."
   type        = list(string)
+  default     = []
   nullable    = false
 
   validation {
-    condition     = length(var.mappedip) >= 1
-    error_message = "mappedip must have at least one entry."
+    condition     = var.type == "server-load-balance" || length(var.mappedip) >= 1
+    error_message = "mappedip must have at least one entry unless type is server-load-balance."
   }
 }
 
@@ -76,6 +77,56 @@ variable "service" {
   validation {
     condition     = length(distinct(var.service)) == length(var.service)
     error_message = "service must not repeat a name."
+  }
+}
+
+variable "server_type" {
+  description = "Protocol a `server-load-balance` VIP balances, e.g. `tcp`, `http` or `https`. `null` leaves it unmanaged."
+  type        = string
+  default     = null
+}
+
+variable "ldb_method" {
+  description = "How a `server-load-balance` VIP picks a real server, e.g. `static`, `round-robin`, `weighted` or `first-alive`. `null` leaves it unmanaged."
+  type        = string
+  default     = null
+}
+
+variable "realservers" {
+  description = <<-EOT
+    Real servers a `server-load-balance` VIP balances across, emitted as
+    `realservers` blocks in list order. FortiOS holds the table in `id` order,
+    so the list must ascend by `id`. Empty leaves none.
+
+    - `id` — real server identifier, unique within this VIP.
+    - `ip` — the real server's address, e.g. `192.0.2.11`.
+    - `port` — port on the real server; `null` leaves it unmanaged.
+    - `weight` — share of new sessions under the `weighted` method; `null` leaves it unmanaged.
+  EOT
+  type = list(object({
+    id     = number
+    ip     = string
+    port   = optional(number)
+    weight = optional(number)
+  }))
+  default  = []
+  nullable = false
+
+  validation {
+    condition     = alltrue([for i in range(1, length(var.realservers)) : var.realservers[i].id > var.realservers[i - 1].id])
+    error_message = "realservers must ascend by id, with no repeats."
+  }
+}
+
+variable "monitor" {
+  description = "Health-check monitors (`firewall ldb-monitor` names) a `server-load-balance` VIP probes its real servers with. Each entry becomes one `monitor` block. Empty leaves none."
+  type        = list(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = length(distinct(var.monitor)) == length(var.monitor)
+    error_message = "monitor must not repeat a name."
   }
 }
 
