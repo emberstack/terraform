@@ -11,10 +11,11 @@
 # is imported on the next apply into the same certificate: its id and the
 # services bound to it stay.
 #
-# The provider never makes a certificate the default. Binding DSM's own web
-# interface (`system`/`default`), or importing into the certificate serving
-# it, changes the certificate on DSM's HTTPS port and restarts DSM's web
-# server: the provider's TLS settings must accept the new certificate.
+# `is_default` makes the certificate DSM's default only when set; left null,
+# the provider just reads it. Binding DSM's own web interface
+# (`system`/`default`), or importing into the certificate serving it, changes
+# the certificate on DSM's HTTPS port and restarts DSM's web server: the
+# provider's TLS settings must accept the new certificate.
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -25,6 +26,7 @@ resource "synology_certificate" "this" {
   description         = var.description
   certificate_pem     = var.certificate_pem
   intermediate_pem    = var.intermediate_pem
+  is_default          = var.is_default
   deletion_protection = var.deletion_protection
 
   private_key_wo = var.private_key

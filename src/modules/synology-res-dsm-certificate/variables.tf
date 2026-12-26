@@ -50,6 +50,12 @@ variable "private_key_version" {
   default     = null
 }
 
+variable "is_default" {
+  description = "Whether the certificate is DSM's default, the one a new service, such as a reverse proxy rule, starts on. True makes it the default; services DSM already has stay on their certificates. `null` (the default) leaves the default alone. DSM always has one default, so false on the certificate that is the default is refused unless another one becomes the default."
+  type        = bool
+  default     = null
+}
+
 variable "service_bindings" {
   description = "Services the certificate serves, keyed by a stable name. `subscriber` and `service` are as `synology_certificates` lists them, such as `smbftpd`/`ftpd` for FTPS or `system`/`default` for DSM's own web interface. Destroying a binding moves the service back to the certificate it had."
   type = map(object({

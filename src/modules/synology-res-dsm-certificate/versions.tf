@@ -4,7 +4,7 @@ terraform {
   required_providers {
     synology = {
       source  = "emberstack/synology"
-      version = ">= 0.3, < 1.0"
+      version = ">= 0.6, < 1.0"
     }
   }
 }
