@@ -17,6 +17,7 @@ names for the same resources; modules use the current ones.
 | [`proxmox-res-ve-acme-certificate`](../../src/modules/proxmox-res-ve-acme-certificate/) | One node's ACME domains and the certificate ordered for them | — |
 | [`proxmox-ptn-ve-apt-repository-collection`](../../src/modules/proxmox-ptn-ve-apt-repository-collection/) | One node's package repositories, enabled or disabled by handle or by file and index | — |
 | [`proxmox-ptn-ve-no-subscription-nag-disable`](../../src/modules/proxmox-ptn-ve-no-subscription-nag-disable/) | One node's web interface without the "No valid subscription" dialog, kept that way across updates | — |
+| [`proxmox-ptn-ve-keepalived`](../../src/modules/proxmox-ptn-ve-keepalived/) | One node's member of a VRRP group that moves floating addresses between nodes | — |
 | [`proxmox-res-ve-storage-directory`](../../src/modules/proxmox-res-ve-storage-directory/) | A cluster-wide storage backed by a directory on each node | — |
 
 ## Credentials stay in the environment
@@ -103,3 +104,24 @@ silently and the dialog returns.
 Give a content type a storage of its own rather than adopting a built-in one such as `local`. A
 module that owns `local` deletes its definition on destroy, and a cluster rebuilt without its state
 has to import it before the first apply. A storage of your own is created from nothing.
+
+## Floating addresses come from keepalived on the nodes
+
+Proxmox VE has no service address of its own, so `proxmox-ptn-ve-keepalived` runs keepalived on each
+node: one module per node, all with the same `virtual_router_id` and addresses and a different
+`priority`. Every member starts as `BACKUP` with `nopreempt`, so a node that comes back never takes the
+addresses from the node holding them, and the checks are unweighted: a failing check puts the node in
+`FAULT` and the next member takes over. By default a member must be in the quorate part of the cluster
+and answer on its web interface, so a node cut off from the others gives the addresses up instead of
+holding them next to the majority's holder; without quorum anywhere no member holds them, and the
+nodes are reached by their own addresses. An apply runs every check once and fails if one does not
+pass on that node. Like the nag
+patch, it needs the provider's SSH for the snippet and the module's `ssh` input for the install, and
+it runs again only when the snippet is created.
+
+Reach the nodes by their own addresses in everything keepalived depends on, the snippets storage
+included: a cluster rebuilt from nothing has no floating address until keepalived is running. A
+network reload through Proxmox VE removes addresses it does not know about, the floating ones
+included, so expect a short failover when one is applied. Changing the configuration on every member
+at once reloads them together and can drop the addresses for a few seconds; destroying the module
+leaves keepalived running.
