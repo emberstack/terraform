@@ -25,8 +25,7 @@
 # =============================================================================
 
 locals {
-  file_name    = "keepalived.conf"
-  snippet_path = "${trimsuffix(var.snippets_storage.path, "/")}/snippets/${local.file_name}"
+  snippet_path = "${trimsuffix(var.snippets_storage.path, "/")}/snippets/${var.snippet_file_name}"
   config_path  = "/etc/keepalived/keepalived.conf"
 
   config = join("\n", concat(
@@ -96,7 +95,7 @@ resource "proxmox_virtual_environment_file" "config" {
   content_type = "snippets"
 
   source_raw {
-    file_name = local.file_name
+    file_name = var.snippet_file_name
     data      = local.config
   }
 }

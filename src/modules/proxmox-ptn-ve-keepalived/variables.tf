@@ -18,6 +18,18 @@ variable "snippets_storage" {
   }
 }
 
+variable "snippet_file_name" {
+  description = "File name of the configuration in the snippets storage, such as `keepalived.conf`. Renaming it uploads a new snippet and installs it again, which reloads keepalived."
+  type        = string
+  default     = "keepalived.conf"
+  nullable    = false
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9][A-Za-z0-9._-]*$", var.snippet_file_name))
+    error_message = "snippet_file_name must be a plain file name of letters, digits, dots, underscores and hyphens."
+  }
+}
+
 variable "interface" {
   description = "Interface that sends the VRRP adverts and carries the floating addresses, such as `vmbr0`."
   type        = string

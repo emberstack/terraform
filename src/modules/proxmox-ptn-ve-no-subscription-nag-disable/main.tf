@@ -18,8 +18,7 @@
 # =============================================================================
 
 locals {
-  file_name   = "no-subscription-nag-disable.sh"
-  script_path = "${trimsuffix(var.snippets_storage.path, "/")}/snippets/${local.file_name}"
+  script_path = "${trimsuffix(var.snippets_storage.path, "/")}/snippets/${var.snippet_file_name}"
   hook_path   = "/etc/apt/apt.conf.d/99-no-subscription-nag"
 
   # Exits 1 when it finds no single checked_command to patch, so an apply
@@ -56,7 +55,7 @@ resource "proxmox_virtual_environment_file" "script" {
   content_type = "snippets"
 
   source_raw {
-    file_name = local.file_name
+    file_name = var.snippet_file_name
     data      = local.script
   }
 }

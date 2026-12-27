@@ -18,6 +18,18 @@ variable "snippets_storage" {
   }
 }
 
+variable "snippet_file_name" {
+  description = "File name of the patch script in the snippets storage, such as `no-subscription-nag-disable.sh`. Renaming it uploads a new snippet and rewrites the apt hook to run it from there."
+  type        = string
+  default     = "no-subscription-nag-disable.sh"
+  nullable    = false
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9][A-Za-z0-9._-]*$", var.snippet_file_name))
+    error_message = "snippet_file_name must be a plain file name of letters, digits, dots, underscores and hyphens."
+  }
+}
+
 variable "ssh" {
   description = <<-EOT
     Root's SSH login on the node, for writing the apt hook and running the

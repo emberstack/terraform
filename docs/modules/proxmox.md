@@ -18,6 +18,7 @@ names for the same resources; modules use the current ones.
 | [`proxmox-ptn-ve-apt-repository-collection`](../../src/modules/proxmox-ptn-ve-apt-repository-collection/) | One node's package repositories, enabled or disabled by handle or by file and index | — |
 | [`proxmox-ptn-ve-no-subscription-nag-disable`](../../src/modules/proxmox-ptn-ve-no-subscription-nag-disable/) | One node's web interface without the "No valid subscription" dialog, kept that way across updates | — |
 | [`proxmox-ptn-ve-keepalived`](../../src/modules/proxmox-ptn-ve-keepalived/) | One node's member of a VRRP group that moves floating addresses between nodes | — |
+| [`proxmox-ptn-ve-kernel-modules`](../../src/modules/proxmox-ptn-ve-kernel-modules/) | Kernel modules one node loads now and at every boot | — |
 | [`proxmox-res-ve-storage-directory`](../../src/modules/proxmox-res-ve-storage-directory/) | A cluster-wide storage backed by a directory on each node | — |
 
 ## Credentials stay in the environment
@@ -125,3 +126,14 @@ network reload through Proxmox VE removes addresses it does not know about, the 
 included, so expect a short failover when one is applied. Changing the configuration on every member
 at once reloads them together and can drop the addresses for a few seconds; destroying the module
 leaves keepalived running.
+
+## Kernel modules for guests are loaded on the node
+
+Containers share the node's kernel and cannot load modules themselves, so a container that needs one,
+such as a Kubernetes node needing `overlay` or `nf_conntrack`, depends on the node having loaded it.
+The API has no call for this, so `proxmox-ptn-ve-kernel-modules` loads the modules over SSH and copies
+the list into `/etc/modules-load.d` for every later boot. A module the kernel lacks fails the apply
+before the list is installed. Like the nag patch, it needs the provider's SSH for the snippet and the
+module's `ssh` input for the rest, and it runs again only when the snippet is created. Dropping a
+module from the list stops it loading at the next boot but does not unload it, and destroying the
+module leaves the list in place.
