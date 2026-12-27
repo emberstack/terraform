@@ -12,6 +12,7 @@ names for the same resources; modules use the current ones.
 
 | Module | What it manages | Submodules |
 |---|---|---|
+| [`proxmox-res-ve-acme-account`](../../src/modules/proxmox-res-ve-acme-account/) | A cluster-wide account with an ACME CA, which certificate orders refer to by name | — |
 | [`proxmox-res-ve-acme-dns-plugin`](../../src/modules/proxmox-res-ve-acme-dns-plugin/) | A cluster-wide DNS-01 challenge plugin, with write-only credentials | — |
 | [`proxmox-res-ve-acme-certificate`](../../src/modules/proxmox-res-ve-acme-certificate/) | One node's ACME domains and the certificate ordered for them | — |
 | [`proxmox-ptn-ve-apt-repository-collection`](../../src/modules/proxmox-ptn-ve-apt-repository-collection/) | One node's package repositories, enabled or disabled by handle or by file and index | — |
@@ -21,15 +22,23 @@ names for the same resources; modules use the current ones.
 The provider reads its connection from `PROXMOX_VE_ENDPOINT`, `PROXMOX_VE_API_TOKEN` (or
 `PROXMOX_VE_USERNAME` and `PROXMOX_VE_PASSWORD`) and `PROXMOX_VE_INSECURE`, so the calling
 configuration needs no `provider` block. API tokens and users live in the cluster's shared
-configuration, so one token works against every node.
+configuration, so one token works against every node. A `root@pam` password is checked by each
+node's own PAM, so it must be the same on every node the endpoint can reach.
 
 ## ACME accounts need `root@pam`
 
-Proxmox VE lets only `root@pam` register an ACME account, and an API token never counts as
+Proxmox VE lets only `root@pam` register or change an ACME account, and an API token never counts as
 `root@pam`, even one of root's own (its identity is `root@pam!<token>`); the API answers
-`Permission check failed (user != root@pam)`. There is no account module: register the account once,
-in the web interface or with `pvenode acme account register`, and refer to it by name. Plugins and
+`Permission check failed (user != root@pam)`. `proxmox-res-ve-acme-account` therefore needs the
+provider logged in with `PROXMOX_VE_USERNAME=root@pam` and `PROXMOX_VE_PASSWORD`. Plugins and
 certificates work with a token that has `Sys.Modify`.
+
+Proxmox VE can change only an account's contact. A change to its name, directory, terms of service or
+External Account Binding replaces the account, and deleting one deactivates it at the CA, which cannot
+be undone. To manage an account registered in the web interface, import it by name with `directory`
+and `tos` exactly as the account holds them, and leave the EAB pair unset: it is never read back. The
+API can return no contact for an existing account, so the first apply after an import may set
+`contact` in place.
 
 ## Plugin credentials are write-only
 

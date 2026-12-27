@@ -5,7 +5,7 @@ variable "node_name" {
 }
 
 variable "account" {
-  description = "Name of the cluster's ACME account to order with. The account must already exist; only `root@pam` can register one."
+  description = "Name of the cluster's ACME account to order with, such as the `name` output of `proxmox-res-ve-acme-account`. The account must already exist."
   type        = string
   nullable    = false
 }
