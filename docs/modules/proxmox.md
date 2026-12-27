@@ -16,6 +16,8 @@ names for the same resources; modules use the current ones.
 | [`proxmox-res-ve-acme-dns-plugin`](../../src/modules/proxmox-res-ve-acme-dns-plugin/) | A cluster-wide DNS-01 challenge plugin, with write-only credentials | — |
 | [`proxmox-res-ve-acme-certificate`](../../src/modules/proxmox-res-ve-acme-certificate/) | One node's ACME domains and the certificate ordered for them | — |
 | [`proxmox-ptn-ve-apt-repository-collection`](../../src/modules/proxmox-ptn-ve-apt-repository-collection/) | One node's package repositories, enabled or disabled by handle or by file and index | — |
+| [`proxmox-ptn-ve-no-subscription-nag-disable`](../../src/modules/proxmox-ptn-ve-no-subscription-nag-disable/) | One node's web interface without the "No valid subscription" dialog, kept that way across updates | — |
+| [`proxmox-res-ve-storage-directory`](../../src/modules/proxmox-res-ve-storage-directory/) | A cluster-wide storage backed by a directory on each node | — |
 
 ## Credentials stay in the environment
 
@@ -70,3 +72,34 @@ The provider resolves Ceph handles only for releases it knows, up to Squid as of
 9.3 installs Ceph Tentacle. Address those entries in `repositories` by file and index instead, such as
 `/etc/apt/sources.list.d/ceph.sources` at index 0 for the Tentacle enterprise entry the installer
 writes. An entry must already exist there: `repositories` switches entries, it never adds them.
+
+## Storages are defined once, filled per node
+
+A storage's definition lives in the cluster's shared `/etc/pve/storage.cfg`, so
+`proxmox-res-ve-storage-directory` runs once per cluster. Each node it is available on keeps its own
+copy of the directory, so files such as snippets are uploaded to every node that needs them.
+
+`shared` defaults to `false`, as in Proxmox VE, where the provider's own default is `true`. Set it only
+for a directory that really is the same on every node, such as a mounted network share: marking a
+local directory shared makes Proxmox VE assume a file uploaded to one node is on all of them.
+
+## The subscription dialog is patched, not configured
+
+No setting turns off the "No valid subscription" dialog, so
+`proxmox-ptn-ve-no-subscription-nag-disable` edits the web interface's `proxmoxlib.js` on the node. A
+script, uploaded to a `snippets` storage, makes
+`checked_command` run the wrapped command at once instead of first asking for the subscription status;
+other places that read the status, such as the repository view, are left alone. An apt hook in
+`/etc/apt/apt.conf.d` runs the script after every package change, because an update of
+`proxmox-widget-toolkit` restores the file.
+
+The module needs two SSH logins as root: the provider's own, to upload the snippet, and the module's
+`ssh` input, to write the hook and run the script once. Both run again only when the snippet is
+created, after a change to the script or on a node reinstalled since the last apply. Nothing reads the
+hook or the patched file back, so removing either by hand goes unnoticed. If a Proxmox VE update
+reshapes `checked_command`, the script finds nothing to patch: an apply fails, while the hook fails
+silently and the dialog returns.
+
+Give a content type a storage of its own rather than adopting a built-in one such as `local`. A
+module that owns `local` deletes its definition on destroy, and a cluster rebuilt without its state
+has to import it before the first apply. A storage of your own is created from nothing.
