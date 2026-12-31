@@ -12,6 +12,8 @@ A type that already starts with `dsm_` drops the repeat: `synology_dsm_update` i
 | Module | What it manages | Submodules |
 |---|---|---|
 | [`synology-ptn-dsm-container-project`](../../src/modules/synology-ptn-dsm-container-project/) | A Container Manager project with its folder and a compose file the module writes, rebuilt in the same apply when the file changes; plain files such as a `Dockerfile`, and secret files such as an `env_file` (write-only), are written next to it | — |
+| [`synology-res-dsm-acl`](../../src/modules/synology-res-dsm-acl/) | The explicit Windows ACL entries of one folder or file inside a shared folder, and whether it inherits its parent's | — |
+| [`synology-res-dsm-appportal-reverse-proxy`](../../src/modules/synology-res-dsm-appportal-reverse-proxy/) | One reverse proxy rule of DSM's web server (Control Panel > Login Portal > Advanced > Reverse Proxy): the source it answers on, the destination it forwards to, custom headers, HSTS and an access control profile | — |
 | [`synology-res-dsm-certificate`](../../src/modules/synology-res-dsm-certificate/) | A certificate imported into DSM with its chain, and the services it serves; the private key is write-only, new material is imported into the same certificate, and it can be made DSM's default | — |
 | [`synology-res-dsm-fileservice-afp`](../../src/modules/synology-res-dsm-fileservice-afp/) | AFP, DSM's Apple Filing Protocol service | — |
 | [`synology-res-dsm-fileservice-ftp`](../../src/modules/synology-res-dsm-fileservice-ftp/) | FTP and FTPS: DSM's FTP service, its ports, passive range, limits and encryption | — |
@@ -21,17 +23,21 @@ A type that already starts with `dsm_` drops the repeat: `synology_dsm_update` i
 | [`synology-res-dsm-fileservice-smb`](../../src/modules/synology-res-dsm-fileservice-smb/) | SMB: DSM's Windows file sharing service and its protocol, signing, encryption and compatibility settings | — |
 | [`synology-res-dsm-fileservice-tftp`](../../src/modules/synology-res-dsm-fileservice-tftp/) | TFTP: DSM's TFTP service, its client range, permission and timeout | — |
 | [`synology-res-dsm-fileservice-ws-discovery`](../../src/modules/synology-res-dsm-fileservice-ws-discovery/) | WS-Discovery, which lets Windows clients find DSM on the local network | — |
+| [`synology-res-dsm-filestation-folder`](../../src/modules/synology-res-dsm-filestation-folder/) | A folder inside a shared folder; renamed or moved in place, deleted only when empty unless forced | — |
 | [`synology-res-dsm-package`](../../src/modules/synology-res-dsm-package/) | A Package Center package installed from Synology's catalogue, and whether it runs | — |
 | [`synology-res-dsm-package-settings`](../../src/modules/synology-res-dsm-package-settings/) | Package Center's settings: the automatic-update policy and desktop notifications | — |
 | [`synology-res-dsm-power-hardware`](../../src/modules/synology-res-dsm-power-hardware/) | The fan speed mode and the LED brightness | — |
 | [`synology-res-dsm-power-recovery`](../../src/modules/synology-res-dsm-power-recovery/) | Whether DSM starts again by itself when power returns after a power failure | — |
 | [`synology-res-dsm-security-account-protection`](../../src/modules/synology-res-dsm-security-account-protection/) | Account Protection: locking an account out of a client after too many failed sign-ins | — |
 | [`synology-res-dsm-security-autoblock`](../../src/modules/synology-res-dsm-security-autoblock/) | Auto Block: blocking an address after too many failed sign-ins | — |
+| [`synology-res-dsm-share`](../../src/modules/synology-res-dsm-share/) | A shared folder on a volume, its recycle bin and, when set, its checksums, compression and quota; protected from deletion by default | — |
+| [`synology-res-dsm-share-permissions`](../../src/modules/synology-res-dsm-share-permissions/) | Every explicit user and group permission on one shared folder, authoritatively | — |
 | [`synology-res-dsm-storage-scrubbing-schedule`](../../src/modules/synology-res-dsm-storage-scrubbing-schedule/) | The data scrubbing schedule: how often, which storage spaces in which order, and in which hours | — |
 | [`synology-res-dsm-terminal`](../../src/modules/synology-res-dsm-terminal/) | DSM's SSH and Telnet services: whether they run, the SSH port and the SSH algorithms | — |
 | [`synology-res-dsm-time`](../../src/modules/synology-res-dsm-time/) | The time zone and the NTP server DSM sets its clock from | — |
 | [`synology-res-dsm-time-server`](../../src/modules/synology-res-dsm-time-server/) | DSM's NTP service, which serves time to other devices | — |
 | [`synology-res-dsm-update`](../../src/modules/synology-res-dsm-update/) | DSM's update policy and the schedule DSM installs updates on; it never installs anything itself | — |
+| [`synology-res-dsm-user`](../../src/modules/synology-res-dsm-user/) | A local user with a write-only password, sent again whenever its version changes; protected from deletion by default | — |
 | [`synology-res-dsm-webdsm-external-access`](../../src/modules/synology-res-dsm-webdsm-external-access/) | The host name and ports DSM puts in the links it generates (Control Panel > External Access > Advanced) | — |
 
 ## The provider is capped below 1.0
