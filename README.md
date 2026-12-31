@@ -27,7 +27,7 @@ Directory names follow AVM-style `<provider>-<kind>-<service>-<resource>`:
 
 | Segment | Values |
 |---|---|
-| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `proxmox` (Proxmox VE), `synology` (DSM), `technitium` (Technitium DNS Server) |
+| provider | `azure` (azapi), `cloudamqp`, `dns` (RFC 2136 dynamic updates), `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `proxmox` (Proxmox VE), `synology` (DSM), `technitium` (Technitium DNS Server) |
 | kind | `res`, `ptn`, `utl` |
 
 - **`res`** — resource module. Wraps a single logical resource plus tightly-coupled children.
@@ -36,7 +36,8 @@ Directory names follow AVM-style `<provider>-<kind>-<service>-<resource>`:
 
 FortiGate modules carry an extra platform segment: `fortios-<kind>-fortigate-<service>-<resource>`,
 Proxmox VE modules `proxmox-<kind>-ve-<resource>`, Synology modules one of their own,
-`synology-<kind>-dsm-<resource>`, and Technitium modules `technitium-<kind>-dns-<resource>`.
+`synology-<kind>-dsm-<resource>`, Technitium modules `technitium-<kind>-dns-<resource>`, and DNS
+modules `dns-<kind>-rfc2136-<resource>`.
 
 ## Modules
 
@@ -47,6 +48,7 @@ modules carry nested submodules, documented alongside their parent.
 |---|---|---|
 | Azure | `Azure/azapi` | [Guide](docs/modules/azure.md) |
 | CloudAMQP | `cloudamqp/cloudamqp` | [Guide](docs/modules/cloudamqp.md) |
+| DNS (RFC 2136) | `hashicorp/dns` | [Guide](docs/modules/dns.md) |
 | Entra ID | `hashicorp/azuread` | [Guide](docs/modules/entra.md) |
 | FortiGate | `fortinetdev/fortios` | [Guide](docs/modules/fortios.md) |
 | GitHub | `integrations/github` | [Guide](docs/modules/github.md) |

@@ -14,7 +14,7 @@ azure-res-network-privatednszone
 
 | Segment | Values |
 |---|---|
-| provider | `azure` (azapi), `cloudamqp`, `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `proxmox` (Proxmox VE), `synology` (DSM), `technitium` (Technitium DNS Server) |
+| provider | `azure` (azapi), `cloudamqp`, `dns` (RFC 2136 dynamic updates), `entra` (azuread), `fortios` (FortiGate), `github`, `helm`, `kubernetes`, `proxmox` (Proxmox VE), `synology` (DSM), `technitium` (Technitium DNS Server) |
 | kind | `res`, `ptn`, `utl` |
 
 ### Kinds
@@ -48,6 +48,12 @@ already starts with `dsm_` drops the repeat (`synology_dsm_update` → `synology
 
 Technitium modules carry a `dns` segment: `technitium-<kind>-dns-<resource>`, where the resource part
 follows the provider's type name (`technitium_cluster` → `technitium-res-dns-cluster`).
+
+### The DNS platform segment
+
+DNS modules carry an `rfc2136` segment: `dns-<kind>-rfc2136-<resource>`. The provider also has data
+sources that only look names up; the segment marks the modules that write to a server with dynamic
+updates.
 
 ### `ptn` does not imply delegation
 

@@ -19,6 +19,7 @@ works around — and lists every module in it.
 |---|---|
 | [Azure](modules/azure.md) | `Azure/azapi` |
 | [CloudAMQP](modules/cloudamqp.md) | `cloudamqp/cloudamqp` |
+| [DNS (RFC 2136)](modules/dns.md) | `hashicorp/dns` |
 | [Entra ID](modules/entra.md) | `hashicorp/azuread` |
 | [FortiGate](modules/fortios.md) | `fortinetdev/fortios` |
 | [GitHub](modules/github.md) | `integrations/github` |
